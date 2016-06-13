@@ -66,7 +66,7 @@ describe 'Stack', ->
       Then -> @stack.depth() == 0
 
   context "with several items", ->
-    Given initial_contents: -> ['second_item', 'top_item']
+    GIVEN initial_contents: -> ['second_item', 'top_item']
     GIVEN original_depth: -> @stack.depth()
 
     context "when pushing", ->
