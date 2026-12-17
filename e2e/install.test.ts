@@ -176,6 +176,39 @@ describe('respec-given', { concurrency: true }, () => {
     const compiled = await project.run('mocha', '--ui', 'respec-given', '--require', 'tsx', ...Object.keys(files))
     assert.match(compiled.output, /3 passing[^]*3 failing/)
   })
+
+  test('lets several test files import the clauses from one module', async (t) => {
+    const { core, mocha } = packed.tarballs
+    const spec = (name: string): string => `
+      import { Given, Then } from './clauses.mjs'
+      describe('${name}', () => {
+        describe('outer', () => {
+          Given('value', () => 1)
+          Then('has the variable', $ => $.value === 1)
+          Then.skip('is skipped', $ => $.value === 1)
+        })
+        Then('does not have the variable', $ => !('value' in $))
+      })`
+    const project = await Project.create(t, [core, mocha, 'mocha'], {
+      'test/clauses.mjs': `import { given } from 'respec-given'; export const { Given, Then } = given()`,
+      'test/first.mjs': spec('first'),
+      'test/second.mjs': spec('second'),
+    })
+
+    const { output } = await project.run(
+      'mocha', '--ui', 'respec-given', '--reporter', 'json', 'test/first.mjs', 'test/second.mjs'
+    )
+    const titles = (tests: { fullTitle: string }[]): string[] => tests.map(({ fullTitle }) => fullTitle).sort()
+    const { passes, pending, failures } = JSON.parse(output)
+    assert.deepEqual(titles(failures), [])
+    assert.deepEqual(titles(pending), ['first outer is skipped', 'second outer is skipped'])
+    assert.deepEqual(titles(passes), [
+      'first does not have the variable',
+      'first outer has the variable',
+      'second does not have the variable',
+      'second outer has the variable',
+    ])
+  })
 })
 
 describe('respec-given-lab', { concurrency: true }, () => {

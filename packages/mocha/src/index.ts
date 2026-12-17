@@ -14,10 +14,22 @@ function respecGiven(rootSuite: Suite): void {
   defineInterface(rootSuite)
 }
 
-/** Returns the global `Given`, `When`, `Then` and friends of a test file, for a `$` that holds the variables in `C`. */
+/** Returns the global `Given`, `When`, `Then` and friends, for a `$` that holds the variables in `C`. */
 export function given<C extends object = Context>(): TypedClauses<C> {
+  // Mocha replaces the globals for every test file, and several files may share what this returns.
   const clauses: GivenClauses = {
-    Given, GivenI, Let, LetI, When, Then, ThenError, ThenFail, Invariant, And, Cleanup, Failure,
+    Given: (...args: [any]) => Given(...args),
+    GivenI: (...args: [any]) => GivenI(...args),
+    Let: (...args: [any]) => Let(...args),
+    LetI: (...args: [any]) => LetI(...args),
+    When: (...args: [any]) => When(...args),
+    Then: Object.assign((...args: [any]) => Then(...args), { skip: (...args: [any]) => Then.skip(...args) }),
+    ThenError: (...args: [any]) => ThenError(...args),
+    ThenFail: (...args: [any]) => ThenFail(...args),
+    Invariant: (...args: [any]) => Invariant(...args),
+    And: (...args: [any]) => And(...args),
+    Cleanup: (...args: [any]) => Cleanup(...args),
+    Failure: (...args: [any]) => Failure(...args),
   }
   return clauses as TypedClauses<C>
 }
