@@ -20,7 +20,7 @@
 
 ## What you get
 
-| | |
+| Feature | What it means |
 | --- | --- |
 | **Failures that explain themselves** | Write a plain expression. When it is false, you see the value of every part |
 | **One change per case** | Replace one `Given` in an inner `context`, and everything that uses it follows |
@@ -73,7 +73,7 @@ A named `Given` does not run where you write it. It runs when something reads it
 
 ## More
 
-| | |
+| Page | What is in it |
 | --- | --- |
 | [Clauses](docs/clauses.md) | Every clause, with examples |
 | [Execution order](docs/execution-order.md) | What runs when, surprises, and why there is a `$` |

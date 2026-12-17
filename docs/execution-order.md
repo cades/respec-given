@@ -2,7 +2,7 @@
 
 Every `Then` is a test of its own. It starts with a new, empty `$`, and runs these steps:
 
-| | What runs | In which order |
+| Step | What runs | In which order |
 | --- | --- | --- |
 | 1 | `Given`, `GivenI`, `Let`, `LetI` | Outer blocks first, then as written |
 | 2 | `When` | Outer blocks first, then as written |

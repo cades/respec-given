@@ -62,7 +62,7 @@ Failure messages do not show values in the browser.
 
 ## Documentation
 
-| | |
+| Page | What is in it |
 | --- | --- |
 | [Overview](https://github.com/cades/respec-given#readme) | What it does, and all clauses in one table |
 | [Clauses](https://github.com/cades/respec-given/blob/master/docs/clauses.md) | Every clause, with examples |

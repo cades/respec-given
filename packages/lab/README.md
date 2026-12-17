@@ -83,7 +83,7 @@ const { describe, context, Given, When, Then } = respecGivenLab<Checkout>(lab)
 
 ## Documentation
 
-| | |
+| Page | What is in it |
 | --- | --- |
 | [Overview](https://github.com/cades/respec-given#readme) | What it does, and all clauses in one table |
 | [Clauses](https://github.com/cades/respec-given/blob/master/docs/clauses.md) | Every clause, with examples |
