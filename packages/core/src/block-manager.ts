@@ -47,9 +47,9 @@ export class BlockManager<Suite> {
     return this.#enclosingBlocks().flatMap((block) => block.invariants)
   }
 
-  /** Includes the cleanups that are declared after this call. */
+  /** Last declared first. Includes the cleanups that are declared after this call. */
   trackCleanups(): () => Action<Context>[] {
     const enclosingBlocks = [...this.#enclosingBlocks()]
-    return () => enclosingBlocks.flatMap((block) => block.cleanups)
+    return () => enclosingBlocks.flatMap((block) => block.cleanups).reverse()
   }
 }
