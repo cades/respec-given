@@ -4,7 +4,7 @@
 
 Every function gets `$`, which holds the variables of the test. See [execution order](execution-order.md) for when each one runs.
 
-With mocha, the clauses are global. With Vitest and lab, import the ones you use:
+With Vitest and lab, import the ones you use:
 
 ```js
 import { Given, When, Then, And, Invariant, Cleanup, Failure } from 'respec-given-vitest'
@@ -14,7 +14,7 @@ import { Given, When, Then, And, Invariant, Cleanup, Failure } from 'respec-give
 const { describe, Given, When, Then, And, Invariant, Cleanup, Failure } = require('respec-given-lab')(lab)
 ```
 
-The examples use `context`, which is another name for `describe`. Vitest only has `describe`.
+With mocha, they are global.
 
 ## Given
 
@@ -115,7 +115,7 @@ A check that has to hold for every `Then` below it, also in inner blocks.
 Given('stack', () => ['a'])
 Invariant($ => $.stack.length >= 0)
 
-context('after a pop', () => {
+describe('after a pop', () => {
   When($ => $.stack.pop())
   Then($ => $.stack.length === 0)
 })
@@ -129,7 +129,7 @@ Runs at the end of every test, also when the test failed. Inner ones run before 
 Given('log', () => [])
 Cleanup($ => { $.log.push('close the connection') })
 
-context('with a row', () => {
+describe('with a row', () => {
   Cleanup($ => { $.log.push('delete the row') })   // runs first
   Then($ => $.log.length === 0)
 })
@@ -192,6 +192,8 @@ Two more clauses turn a test around. They are meant for testing test helpers:
 
 ## Skipping
 
-`Then.skip` skips one `Then`. With mocha and lab, there are also `describe.skip`, `context.skip`, `it.skip`, `xdescribe`, `xcontext` and `xit`. With Vitest, use `describe.skip` and `it.skip` from Vitest.
+`Then.skip` skips one `Then`. With Vitest, use its own `describe.skip` and `it.skip` for the rest. With mocha and lab, there are `describe.skip`, `it.skip`, `xdescribe` and `xit`.
+
+With mocha and lab, `context` is another name for `describe`, also in `context.skip` and `xcontext`.
 
 `it` still works next to the clauses, but it does not get a `$`, and does not run any `Given` or `When`.

@@ -10,6 +10,10 @@
   <a href="https://github.com/cades/respec-given/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/cades/respec-given/ci.yml?branch=master&style=for-the-badge&label=tests&color=2ec4b6&labelColor=12142b" alt="Test status"></a>
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cades/respec-given/master/docs/demo.svg" alt="A spec for a checkout function is run. One Then fails, and the message shows the value of each part: $.total is 99.9, $.price is 100, $.price * 0.9 is 90" width="774">
+</p>
+
 ## Install
 
 You need Node.js 22.18+ or 24.11+, and Vitest 4.1 or later.

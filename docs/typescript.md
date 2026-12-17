@@ -1,16 +1,10 @@
 # TypeScript
 
-With mocha, Node.js runs most TypeScript files by itself:
-
-```sh
-npx mocha --ui respec-given 'test/**/*.ts'
-```
-
-If yours need more, for example because they use `enum`, add a tool like [tsx](https://tsx.is): `--require tsx`.
-
 ## Types of the clauses
 
-With mocha, the clauses are global. Add their types to `tsconfig.json`, next to those of mocha (`npm install --save-dev @types/mocha`):
+With Vitest and lab, you import the clauses, so there is nothing to set up.
+
+With mocha, they are global. Add their types to `tsconfig.json`, next to those of mocha (`npm install --save-dev @types/mocha`):
 
 ```json
 {
@@ -20,14 +14,13 @@ With mocha, the clauses are global. Add their types to `tsconfig.json`, next to 
 }
 ```
 
-With Vitest and lab, you import the clauses, so there is nothing to set up.
-
 ## Types of the variables
 
 The variables on `$` are `any`. Declare their types once, at the top of the test file, to have them checked:
 
 ```ts
-import { given } from 'respec-given'
+import { describe } from 'vitest'
+import { given } from 'respec-given-vitest'
 
 interface Checkout {
   price: number
@@ -46,13 +39,25 @@ describe('checkout', () => {
 })
 ```
 
-With Vitest, import `given` from `respec-given-vitest`. With lab, it is `respecGivenLab<Checkout>(lab)`.
+With mocha, import `given` from `respec-given`. With lab, it is `respecGivenLab<Checkout>(lab)`.
 
 TypeScript now reports a misspelled variable, in `$.price` as well as in `Given('price', ...)`, and a value of the wrong type.
 
 This needs 2.1.0 or later.
 
 To type a single clause, annotate `$`: `Then(($: Checkout) => $.total === 90)`.
+
+## Running TypeScript files
+
+Vitest runs them by itself.
+
+With mocha, Node.js runs most of them:
+
+```sh
+npx mocha --ui respec-given 'test/**/*.ts'
+```
+
+If yours need more, for example because they use `enum`, add a tool like [tsx](https://tsx.is): `--require tsx`.
 
 ## Good to know
 
