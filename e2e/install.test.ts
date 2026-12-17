@@ -11,6 +11,15 @@ const CLAUSES = `
 const MOCHA_SPEC = `describe('installed', () => {${CLAUSES}})`
 const LAB_SPEC = `describe('installed', () => {${CLAUSES}})`
 
+const VITEST_SPEC = `
+  import { describe } from 'vitest'
+  import { Given, When, Then } from 'respec-given-vitest'
+  describe('installed', () => {${CLAUSES}})`
+const VITEST_CONFIG = `
+  import respecGiven from 'respec-given-vitest/plugin'
+  import { defineConfig } from 'vitest/config'
+  export default defineConfig({ plugins: [respecGiven()] })`
+
 const DIAGRAM = [
   'Then { $.stack.length === 99 }',
   '         |     |      |',
@@ -260,5 +269,94 @@ describe('respec-given-lab', { concurrency: true }, () => {
     const { output } = await project.run('lab', '--require', 'respec-given-lab/register', 'test/typed.mts')
     assert.match(output, /1 of 2 tests failed/)
     assertExplained(output, 'test/typed.mts')
+  })
+})
+
+describe('respec-given-vitest', { concurrency: true }, () => {
+  for (const { version, npmOptions } of [
+    // npm 10 crashes when it resolves the peer dependencies of vitest 4.1, even without respec-given-vitest.
+    { version: '4.1', npmOptions: ['--legacy-peer-deps'] },
+    { version: '5', npmOptions: [] },
+  ])
+    test(`runs on vitest ${version}`, async (t) => {
+      const { core, vitest } = packed.tarballs
+      const specs = {
+        'test/javascript.test.js': VITEST_SPEC,
+        'test/module.test.mjs': VITEST_SPEC,
+        'test/typescript.test.ts': `enum Color { Red } const red: Color = Color.Red; ${VITEST_SPEC}`,
+        'test/react.test.tsx': `const a: number = 1; ${VITEST_SPEC}`,
+      }
+      const project = await Project.create(t, [...npmOptions, core, vitest, `vitest@${version}`], {
+        'vitest.config.mjs': VITEST_CONFIG,
+        ...specs,
+      })
+
+      const { output } = await project.run('vitest', 'run')
+      assert.match(output, /Tests +4 failed \| 4 passed/)
+      for (const file of Object.keys(specs)) assertExplained(output, file)
+      assertDiagram(output)
+    })
+
+  test('runs only the suites that are marked with `only`', async (t) => {
+    const { core, vitest } = packed.tarballs
+    const project = await Project.create(t, [core, vitest, 'vitest'], {
+      'only.test.mjs': `
+        import { describe } from 'vitest'
+        import { Given, Then } from 'respec-given-vitest'
+        Then(() => false)
+        describe('other', () => { Then(() => false) })
+        describe.only('marked', () => { Given('a', () => 1); Then($ => $.a === 1) })`,
+    })
+
+    const { exitCode, output } = await project.run('vitest', 'run', '--allowOnly')
+    assert.match(output, /Tests +1 passed \| 2 skipped/)
+    assert.equal(exitCode, 0)
+  })
+
+  test('keeps test files apart that share the clauses', async (t) => {
+    const { core, vitest } = packed.tarballs
+    const spec = (name: string): string => `
+      import { describe } from 'vitest'
+      import { Given, Then } from './clauses.mjs'
+      Then('${name} starts without variables', $ => Object.keys($).length === 0 && !('file' in $))
+      Given('file', () => '${name}')
+      describe('suite', () => {
+        Then('${name} has its own variable', $ => $.file === '${name}')
+        Then('fails', $ => $.file.length === 99)
+      })`
+    const project = await Project.create(t, [core, vitest, 'vitest'], {
+      'vitest.config.mjs': VITEST_CONFIG,
+      'test/clauses.mjs': `import { given } from 'respec-given-vitest'; export const { Given, Then } = given()`,
+      'test/first.test.mjs': spec('first'),
+      'test/second.test.mjs': spec('second'),
+    })
+
+    for (const options of [[], ['--no-isolate', '--no-file-parallelism']]) {
+      const { output } = await project.run('vitest', 'run', ...options)
+      assert.match(output, /Tests +2 failed \| 4 passed/)
+      assertExplained(output, 'test/first.test.mjs')
+      assertExplained(output, 'test/second.test.mjs')
+    }
+  })
+
+  test('checks the variables of a test file that declares their types', async (t) => {
+    const { core, vitest } = packed.tarballs
+    const project = await Project.create(t, [core, vitest, 'vitest', '@types/node', 'typescript'], {
+      'tsconfig.json': JSON.stringify({
+        compilerOptions: { strict: true, noEmit: true, module: 'nodenext', types: ['node'], skipLibCheck: true },
+        include: ['test', 'vitest.config.mts'],
+      }),
+      'vitest.config.mts': VITEST_CONFIG,
+      'test/typed.test.mts': `
+        import { describe } from 'vitest'
+        import { given } from 'respec-given-vitest'
+        ${TYPED_CLAUSES.replace('DECLARATION', 'const { Given, When, Then } = given<Stack>()')}`,
+    })
+    assert.deepEqual(await project.run('tsc'), { exitCode: 0, output: '' })
+
+    const { output } = await project.run('vitest', 'run')
+    assert.match(output, /Tests +1 failed \| 1 passed/)
+    assertExplained(output, 'test/typed.test.mts')
+    assertDiagram(output)
   })
 })

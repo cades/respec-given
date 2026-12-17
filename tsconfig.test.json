@@ -6,5 +6,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node", "mocha", "respec-given/globals"]
   },
-  "include": ["specs", "e2e/*.ts", "packages/*/test"]
+  "include": ["specs", "e2e/*.ts", "packages/*/test", "packages/*/*.config.ts"]
 }
