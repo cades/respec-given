@@ -1,0 +1,37 @@
+{
+  "name": "respec-given-lab",
+  "version": "1.1.0",
+  "description": "given syntax on top of lab testing framework",
+  "author": {
+    "name": "cades kao",
+    "email": "cadeskao@gmail.com"
+  },
+  "main": "./index.js",
+  "dependencies": {
+    "respec-given-core": "1.2.1"
+  },
+  "devDependencies": {
+    "expect.js": "0.3.1",
+    "fsmonitor": "0.2.4",
+    "lab": "10.9.0",
+    "zen-observable": "0.2.1"
+  },
+  "scripts": {
+    "test": "npm run link && lab",
+    "tdd": "fsmonitor -s -p '+*.js' -d . npm run test",
+    "link": "rm -rf node_modules/respec-given-lab && mkdir -p node_modules/respec-given-lab && cd node_modules/respec-given-lab && ln -s ../../package.json package.json && ln -s ../../index.js index.js && ln -s ../../lib lib && ln -s ../../mocha mocha && cd -"
+  },
+  "keywords": [
+    "rspec",
+    "given",
+    "when",
+    "then",
+    "test",
+    "tdd",
+    "bdd"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cades/respec-given-lab"
+  }
+}
