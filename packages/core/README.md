@@ -2,15 +2,14 @@
 
 [![Build Status](https://github.com/cades/respec-given/actions/workflows/ci.yml/badge.svg)](https://github.com/cades/respec-given/actions/workflows/ci.yml)
 
-respec-given-core is an library that provides given infra.
+The part of [respec-given](https://github.com/cades/respec-given#readme) that does not depend on a test framework. Use it to bring `Given`, `When` and `Then` to another one.
 
-With this core, developers can develop `Given` extensions to existing test framework easily.
+To write tests, install one of these instead:
 
-
-## Extensions that use it
-
-* [respec-given](https://github.com/cades/respec-given/tree/master/packages/mocha), a mocha extension
-* [respec-given-lab](https://github.com/cades/respec-given/tree/master/packages/lab), a lab extension
+| Package | For |
+| --- | --- |
+| [respec-given](https://github.com/cades/respec-given/tree/master/packages/mocha) | mocha |
+| [respec-given-lab](https://github.com/cades/respec-given/tree/master/packages/lab) | lab |
 
 ## Usage
 

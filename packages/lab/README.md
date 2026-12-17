@@ -1,135 +1,92 @@
-# respec-given-lab
+<h1 align="center">
+  <img src="https://raw.githubusercontent.com/cades/respec-given/master/docs/hero.svg" alt="respec-given" width="100%">
+</h1>
 
-[![Build Status](https://github.com/cades/respec-given/actions/workflows/ci.yml/badge.svg)](https://github.com/cades/respec-given/actions/workflows/ci.yml)
+<p align="center">
+  <b>Tests made of <code>Given</code>, <code>When</code> and <code>Then</code>, that explain why they fail</b><br>
+  for <a href="https://hapi.dev/module/lab/">lab</a>
+</p>
 
-respec-given-lab is an extension to the lab testing framework. It encourages cleaner, readable, and maintainable specs/tests using `Given`, `When`, and `Then`.
+<p align="center">
+  <a href="https://www.npmjs.com/package/respec-given-lab"><img src="https://img.shields.io/npm/v/respec-given-lab?style=for-the-badge&color=c2386b&labelColor=12142b" alt="npm version"></a>
+  <a href="https://github.com/cades/respec-given/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/cades/respec-given/ci.yml?branch=master&style=for-the-badge&label=tests&color=2ec4b6&labelColor=12142b" alt="Test status"></a>
+</p>
 
-## Installation
+## Install
 
-install `respec-given-lab` locally
+You need Node.js 22.18+ or 24.11+, and `@hapi/lab` 25 or later.
 
-    npm install --save-dev @hapi/lab respec-given-lab
-
-## Usage
-
-```javascript
-const Lab = require('@hapi/lab');
-const lab = exports.lab = Lab.script();
-const {describe, context, Given, When, Then, And} = require('respec-given-lab')(lab);
+```sh
+npm install --save-dev @hapi/lab respec-given-lab
+npx lab --require respec-given-lab/register
 ```
 
+`--require respec-given-lab/register` lets a failed `Then` show the value of every part. Without it, you only see which one failed.
 
-ES modules work as well:
+## Example
 
-```javascript
-import Lab from '@hapi/lab';
-import respecGivenLab from 'respec-given-lab';
+```js
+const Lab = require('@hapi/lab')
+const lab = exports.lab = Lab.script()
+const { describe, context, Given, When, Then } = require('respec-given-lab')(lab)
 
-export const lab = Lab.script();
-const {describe, context, Given, When, Then, And} = respecGivenLab(lab);
+const checkout = (price, coupon) => coupon ? price - coupon.off : price
+
+describe('checkout', () => {
+  Given('price', () => 100)
+  Given('coupon', () => null)
+  When('total', $ => checkout($.price, $.coupon))
+
+  Then($ => $.total === $.price)
+
+  context('with a 10% coupon', () => {
+    Given('coupon', () => ({ off: 0.1 }))
+
+    Then($ => $.total === $.price * 0.9)
+  })
+})
 ```
 
+The last test fails, and shows why:
+
+```
+Then { $.total === $.price * 0.9 }
+         |     |     |     |
+         99.9  false 100   90
+```
+
+### ES modules
+
+```js
+import Lab from '@hapi/lab'
+import respecGivenLab from 'respec-given-lab'
+
+export const lab = Lab.script()
+const { describe, context, Given, When, Then } = respecGivenLab(lab)
+```
 
 ### TypeScript
 
 Declare the types of the variables once, and TypeScript checks them in every clause:
 
 ```ts
-interface StackSpec {
-  stack: Stack<string>
-  pop_result: string | undefined
+interface Checkout {
+  price: number
+  coupon: { off: number } | null
+  total: number
 }
 
-const {describe, context, Given, When, Then, And} = respecGivenLab<StackSpec>(lab);
+const { describe, context, Given, When, Then } = respecGivenLab<Checkout>(lab)
 ```
 
-See [respec-given](https://github.com/cades/respec-given/tree/master/packages/mocha#typescript) for what is checked and what is not.
+[TypeScript](https://github.com/cades/respec-given/blob/master/docs/typescript.md#good-to-know) lists what is checked and what is not.
 
+## Documentation
 
-### Transform test code
-
-`respec-given` provides a tool, which can analysis test code's `Then` expression, gather context information, and generate code that carries these information. When assertion failed (return false), these information are used to evaluate failed Then clause's subexpression and generate diagnosis message for you. To apply it to every file that imports `respec-given-lab`:
-
-    lab --require respec-given-lab/register
-
-#### Why tooling?
-
-Because in JavaScript, lexical binding can not be "captured" during execution time. Lexical binding is resolved at lex time, it's the world view of specific block of code. You have no way to share this view to others (in JavaScript). For example:
-
-```js
-    var x = 1
-    Then(function() { return x == 0 })
-```
-
-`Then` received a function, which returns `false`. Even `Then` can know `x`'s existence by analysis `fn.toString()`, `Then` have no way to access `x`. No.
-
-This is a meta-programming problem, which can not be solved in JavaScript itself. That's why we need to transform the code (preprocess, transpile, instrument, whatever you like to call it).
-
-## Example
-
-Here is a spec written in respec-given.
-
-```javascript
-const Lab = require('@hapi/lab');
-const lab = exports.lab = Lab.script();
-const {describe, context, Given, GivenI, When, Invariant, Then, And} = require('respec-given-lab')(lab);
-
-const Stack = require('../stack');
-
-describe('Stack', () => {
-
-  const stack_with = (initial_contents) => {
-    const stack = Object.create(Stack);
-    initial_contents.forEach(item => stack.push(item));
-    return stack;
-  };
-
-  Given({stack: function() { return stack_with(this.initial_contents); }});
-  Invariant(function() { return this.stack.empty() === (this.stack.depth() === 0); });
-
-  context("with no items", () => {
-    Given({initial_contents: () => []});
-    Then(function() { return this.stack.depth() === 0; });
-
-    context("when pushing", () => {
-      When(function() { this.stack.push('an_item'); });
-
-      Then(function() { return this.stack.depth() === 1; });
-      Then(function() { return this.stack.top() === 'an_item'; });
-    });
-  });
-
-  context("with one item", () => {
-    Given({initial_contents: () => ['an_item']});
-
-    context("when popping", () => {
-      When({pop_result: function() { this.stack.pop(); }});
-
-      Then(function() { return this.pop_result === 'an_item'; });
-      Then(function() { return this.stack.depth() === 0; });
-    });
-  });
-
-  context("with several items", () => {
-    Given({initial_contents: () => ['second_item', 'top_item']});
-    GivenI({original_depth: function() { return this.stack.depth(); } });
-
-    context("when pushing", () => {
-      When(function() { this.stack.push('new_item'); });
-
-      Then(function() { return this.stack.top() === 'new_item'; });
-      Then(function() { return this.stack.depth() === this.original_depth - 1; });
-    });
-
-    context("when popping", () => {
-      When({pop_result: function() { this.stack.pop(); }});
-
-      Then(function() { return this.pop_result === 'top_item'; });
-      Then(function() { return this.stack.top() === 'second_item'; });
-      Then(function() { return this.stack.depth() === this.original_depth - 1; });
-    });
-  });
-});
-```
-
-click [here](https://github.com/cades/respec-given#given) to see detail API documentation.
+| | |
+| --- | --- |
+| [Overview](https://github.com/cades/respec-given#readme) | What it does, and all clauses in one table |
+| [Clauses](https://github.com/cades/respec-given/blob/master/docs/clauses.md) | Every clause, with examples |
+| [Execution order](https://github.com/cades/respec-given/blob/master/docs/execution-order.md) | What runs when, surprises, and why there is a `$` |
+| [Failure messages](https://github.com/cades/respec-given/blob/master/docs/failure-messages.md) | How to read them, and when the values are missing |
+| [Changelog](https://github.com/cades/respec-given/blob/master/CHANGELOG.md) | What to change when you upgrade from 1.x |
