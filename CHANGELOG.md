@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- `Cleanup` clauses run in reverse order: the inner ones before the outer ones, and the last declared first. An inner `Cleanup` can now still use what an outer one closes. They used to run in the order of declaration, outer ones first.
+
 ### Added
 
 - Declare the types of the variables on `$` once per test file: `given<Variables>()` from `respec-given`, or `respecGivenLab<Variables>(lab)`.

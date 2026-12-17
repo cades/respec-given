@@ -32,8 +32,8 @@ export default ({ describe, context, Then, ThenFail, And, Cleanup }: Dsl) => {
       context('when other Cleanup fail', () => {
         const info: string[] = [];
         ThenFail(() => false);
-        Cleanup(() => { throw new Error('oops!'); });
         Cleanup(() => info.push("C"));
+        Cleanup(() => { throw new Error('oops!'); });
 
         describe("verify", () => {
           Then(() => assert.deepEqual(["C"], info));
@@ -41,7 +41,18 @@ export default ({ describe, context, Then, ThenFail, And, Cleanup }: Dsl) => {
       });
     });
 
-    describe("with nested cleanups", () => {
+    describe("the last declared cleanup runs first", () => {
+      const info: string[] = [];
+      Then(() => 'pass');
+      Cleanup(() => info.push("C1"));
+      Cleanup(() => info.push("C2"));
+
+      describe("verify", () => {
+        Then(() => assert.deepEqual(info.slice(0, 2), ["C2", "C1"]));
+      });
+    });
+
+    describe("inner cleanups run before outer ones", () => {
       const info: string[] = [];
       Cleanup(() => info.push("C-OUTER"));
 
@@ -51,7 +62,7 @@ export default ({ describe, context, Then, ThenFail, And, Cleanup }: Dsl) => {
         Cleanup(() => info.push("C-INNER"));
 
         context("verify", () => {
-          Then(() => assert.deepEqual(info, ["T-INNER", "A-INNER", "C-OUTER", "C-INNER"]));
+          Then(() => assert.deepEqual(info, ["T-INNER", "A-INNER", "C-INNER", "C-OUTER"]));
         });
       });
     });
