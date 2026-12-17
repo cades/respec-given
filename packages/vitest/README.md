@@ -1,14 +1,22 @@
-# respec-given-vitest
+<h1 align="center">respec-given-vitest</h1>
 
-[![Build Status](https://github.com/cades/respec-given/actions/workflows/ci.yml/badge.svg)](https://github.com/cades/respec-given/actions/workflows/ci.yml)
+<p align="center">
+  <b>Tests made of <code>Given</code>, <code>When</code> and <code>Then</code>, that explain why they fail</b><br>
+  for <a href="https://vitest.dev/">Vitest</a>
+</p>
 
-Write [Vitest](https://vitest.dev/) tests with `Given`, `When` and `Then`.
+<p align="center">
+  <a href="https://www.npmjs.com/package/respec-given-vitest"><img src="https://img.shields.io/npm/v/respec-given-vitest?style=for-the-badge&color=c2386b&labelColor=12142b" alt="npm version"></a>
+  <a href="https://github.com/cades/respec-given/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/cades/respec-given/ci.yml?branch=master&style=for-the-badge&label=tests&color=2ec4b6&labelColor=12142b" alt="Test status"></a>
+</p>
 
-## Installation
+## Install
 
-    npm install --save-dev vitest respec-given-vitest
+You need Node.js 22.18+ or 24.11+, and Vitest 4.1 or later.
 
-Vitest 4.1 or later is required.
+```sh
+npm install --save-dev vitest respec-given-vitest
+```
 
 Add the plugin to `vitest.config.ts`, so that a failing `Then` shows the value of everything in it:
 
@@ -57,8 +65,6 @@ to strictly equal: 2
 
 Every `Then` is a Vitest test with a `$` of its own. `beforeEach`, `describe.each`, `describe.only`, `expect` and the rest of Vitest work as usual.
 
-See [respec-given](https://github.com/cades/respec-given/tree/master/packages/mocha#given) for what each clause does.
-
 ### TypeScript
 
 Declare the types of the variables once, and TypeScript checks them in every clause:
@@ -75,7 +81,7 @@ interface StackSpec {
 const { Given, When, Then } = given<StackSpec>()
 ```
 
-See [respec-given](https://github.com/cades/respec-given/tree/master/packages/mocha#typescript) for what is checked and what is not.
+[TypeScript](https://github.com/cades/respec-given/blob/master/docs/typescript.md#good-to-know) lists what is checked and what is not.
 
 ### Which files the plugin changes
 
@@ -84,3 +90,13 @@ The plugin changes test files, and other files that import `respec-given-vitest`
 ### Coming from mocha
 
 Vitest runs the callback of an inner `describe` after the outer one has finished. So a `Given` also applies to the inner suites that are written above it, like a `beforeEach` does. With `respec-given` on mocha, it only applies to what is written below it.
+
+## Documentation
+
+| Page | What is in it |
+| --- | --- |
+| [Overview](https://github.com/cades/respec-given#readme) | What it does, and all clauses in one table |
+| [Clauses](https://github.com/cades/respec-given/blob/master/docs/clauses.md) | Every clause, with examples |
+| [Execution order](https://github.com/cades/respec-given/blob/master/docs/execution-order.md) | What runs when, surprises, and why there is a `$` |
+| [Failure messages](https://github.com/cades/respec-given/blob/master/docs/failure-messages.md) | How to read them, and when the values are missing |
+| [Changelog](https://github.com/cades/respec-given/blob/master/CHANGELOG.md) | What to change when you upgrade from 1.x |

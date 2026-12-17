@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 372" width="880" height="372" role="img" aria-labelledby="order-title order-desc">
+<title id="order-title">The order in which the clauses run</title>
+<desc id="order-desc">For the Then in the inner context: the outer When starts, it reads $.price and $.coupon, which runs the Given of price and the inner Given of coupon, and then the Then checks the result. The outer Given of coupon never runs.</desc>
+<style>text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:15px;white-space:pre}.s{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:14px}</style>
+<rect width="880" height="372" rx="12" fill="#12142b"/>
+<path d="M0 38V12A12 12 0 0 1 12 0H868A12 12 0 0 1 880 12V38Z" fill="#22264a"/><circle cx="24" cy="19" r="6.5" fill="#c2386b"/><circle cx="46" cy="19" r="6.5" fill="#ffd166"/><circle cx="68" cy="19" r="6.5" fill="#2ec4b6"/><text x="440" y="24" text-anchor="middle" fill="#9a9fd0" class="s">What runs for the last Then</text>
+<rect x="42.06" y="215" width="473.94" height="119" rx="6" fill="#1b1e40"/>
+<g><text textLength="72.2" x="32.0" y="72" fill="#ffd166">describe</text><text textLength="9.0" x="104.2" y="72" fill="#eef0ff">(</text><text textLength="90.3" x="113.3" y="72" fill="#2ec4b6">'checkout'</text><text textLength="9.0" x="203.6" y="72" fill="#eef0ff">,</text><text textLength="18.1" x="221.6" y="72" fill="#eef0ff">()</text><text textLength="18.1" x="248.7" y="72" fill="#eef0ff">=&gt;</text><text textLength="9.0" x="275.8" y="72" fill="#eef0ff">{</text></g>
+<g><text textLength="45.1" x="50.1" y="95" fill="#ffd166">Given</text><text textLength="9.0" x="95.2" y="95" fill="#eef0ff">(</text><text textLength="63.2" x="104.2" y="95" fill="#2ec4b6">'price'</text><text textLength="9.0" x="167.4" y="95" fill="#eef0ff">,</text><text textLength="18.1" x="185.5" y="95" fill="#eef0ff">()</text><text textLength="18.1" x="212.6" y="95" fill="#eef0ff">=&gt;</text><text textLength="36.1" x="239.7" y="95" fill="#eef0ff">100)</text></g>
+<g opacity=".5"><text textLength="45.1" x="50.1" y="118" fill="#ffd166">Given</text><text textLength="9.0" x="95.2" y="118" fill="#eef0ff">(</text><text textLength="72.2" x="104.2" y="118" fill="#2ec4b6">'coupon'</text><text textLength="9.0" x="176.5" y="118" fill="#eef0ff">,</text><text textLength="18.1" x="194.5" y="118" fill="#eef0ff">()</text><text textLength="18.1" x="221.6" y="118" fill="#eef0ff">=&gt;</text><text textLength="45.1" x="248.7" y="118" fill="#eef0ff">null)</text></g>
+<g><text textLength="36.1" x="50.1" y="141" fill="#ffd166">When</text><text textLength="9.0" x="86.2" y="141" fill="#eef0ff">(</text><text textLength="63.2" x="95.2" y="141" fill="#2ec4b6">'total'</text><text textLength="9.0" x="158.4" y="141" fill="#eef0ff">,</text><text textLength="9.0" x="176.5" y="141" fill="#eef0ff">$</text><text textLength="18.1" x="194.5" y="141" fill="#eef0ff">=&gt;</text><text textLength="153.5" x="221.6" y="141" fill="#eef0ff">checkout($.price,</text><text textLength="90.3" x="384.2" y="141" fill="#eef0ff">$.coupon))</text></g>
+<g></g>
+<g opacity=".5"><text textLength="36.1" x="50.1" y="187" fill="#ffd166">Then</text><text textLength="18.1" x="86.2" y="187" fill="#eef0ff">($</text><text textLength="18.1" x="113.3" y="187" fill="#eef0ff">=&gt;</text><text textLength="63.2" x="140.4" y="187" fill="#eef0ff">$.total</text><text textLength="27.1" x="212.6" y="187" fill="#eef0ff">===</text><text textLength="72.2" x="248.7" y="187" fill="#eef0ff">$.price)</text></g>
+<g></g>
+<g><text textLength="63.2" x="50.1" y="233" fill="#ffd166">context</text><text textLength="9.0" x="113.3" y="233" fill="#eef0ff">(</text><text textLength="171.6" x="122.3" y="233" fill="#2ec4b6">'with a 10% coupon'</text><text textLength="9.0" x="293.9" y="233" fill="#eef0ff">,</text><text textLength="18.1" x="311.9" y="233" fill="#eef0ff">()</text><text textLength="18.1" x="339.0" y="233" fill="#eef0ff">=&gt;</text><text textLength="9.0" x="366.1" y="233" fill="#eef0ff">{</text></g>
+<g><text textLength="45.1" x="68.1" y="256" fill="#ffd166">Given</text><text textLength="9.0" x="113.3" y="256" fill="#eef0ff">(</text><text textLength="72.2" x="122.3" y="256" fill="#2ec4b6">'coupon'</text><text textLength="9.0" x="194.5" y="256" fill="#eef0ff">,</text><text textLength="18.1" x="212.6" y="256" fill="#eef0ff">()</text><text textLength="18.1" x="239.7" y="256" fill="#eef0ff">=&gt;</text><text textLength="18.1" x="266.8" y="256" fill="#eef0ff">({</text><text textLength="36.1" x="293.9" y="256" fill="#eef0ff">off:</text><text textLength="27.1" x="339.0" y="256" fill="#eef0ff">0.1</text><text textLength="27.1" x="375.1" y="256" fill="#eef0ff">}))</text></g>
+<g></g>
+<g><text textLength="36.1" x="68.1" y="302" fill="#ffd166">Then</text><text textLength="18.1" x="104.2" y="302" fill="#eef0ff">($</text><text textLength="18.1" x="131.3" y="302" fill="#eef0ff">=&gt;</text><text textLength="63.2" x="158.4" y="302" fill="#eef0ff">$.total</text><text textLength="27.1" x="230.7" y="302" fill="#eef0ff">===</text><text textLength="63.2" x="266.8" y="302" fill="#eef0ff">$.price</text><text textLength="9.0" x="339.0" y="302" fill="#eef0ff">*</text><text textLength="36.1" x="357.1" y="302" fill="#eef0ff">0.9)</text></g>
+<g><text textLength="18.1" x="50.1" y="325" fill="#eef0ff">})</text></g>
+<g><text textLength="18.1" x="32.0" y="348" fill="#eef0ff">})</text></g>
+<path d="M289.4 90H520" stroke="#3b3f78" stroke-dasharray="2 4"/>
+<path d="M307.4 113H520" stroke="#3b3f78" stroke-dasharray="2 4"/>
+<path d="M488.0 136H520" stroke="#3b3f78" stroke-dasharray="2 4"/>
+<path d="M334.5 182H520" stroke="#3b3f78" stroke-dasharray="2 4"/>
+<path d="M415.8 251H520" stroke="#3b3f78" stroke-dasharray="2 4"/>
+<path d="M406.7 297H520" stroke="#3b3f78" stroke-dasharray="2 4"/>
+<circle cx="536" cy="136" r="10" fill="#ffd166"/><text x="536" y="140.5" text-anchor="middle" font-weight="700" style="font-size:12.5px" fill="#12142b" class="s">1</text>
+<text x="556.0" y="141" fill="#eef0ff" class="s">starts first</text>
+<circle cx="536" cy="90" r="10" fill="#ffd166"/><text x="536" y="94.5" text-anchor="middle" font-weight="700" style="font-size:12.5px" fill="#12142b" class="s">2</text>
+<text x="556.0" y="95" fill="#eef0ff" class="s">runs when $.price is read</text>
+<circle cx="536" cy="251" r="10" fill="#ffd166"/><text x="536" y="255.5" text-anchor="middle" font-weight="700" style="font-size:12.5px" fill="#12142b" class="s">3</text>
+<text x="556.0" y="256" fill="#eef0ff" class="s">runs when $.coupon is read</text>
+<circle cx="536" cy="297" r="10" fill="#ffd166"/><text x="536" y="301.5" text-anchor="middle" font-weight="700" style="font-size:12.5px" fill="#12142b" class="s">4</text>
+<text x="556.0" y="302" fill="#eef0ff" class="s">checks the result</text>
+<text x="556.0" y="118" fill="#9a9fd0" class="s">never runs: the inner one replaces it</text>
+<text x="556.0" y="187" fill="#9a9fd0" class="s">another test, with a new $ of its own</text>
+<rect x="1" y="1" width="878" height="370" rx="11" fill="none" stroke="#3b3f78" stroke-width="2"/>
+</svg>
