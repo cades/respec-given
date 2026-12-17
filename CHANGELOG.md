@@ -5,6 +5,8 @@
 ### Added
 
 - Declare the types of the variables on `$` once per test file: `given<Variables>()` from `respec-given`, or `respecGivenLab<Variables>(lab)`.
+- `respec-given-vitest`: `Given`, `When`, `Then` and friends for [Vitest](packages/vitest) 4.1 or later.
+- For adapters: `createClauses` in `respec-given-core` adds the clauses to a test framework that keeps its own `describe`.
 
 ## 2.0.0
 

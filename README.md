@@ -10,6 +10,7 @@
 | --- | --- |
 | [respec-given](packages/mocha) | [mocha](https://mochajs.org/) |
 | [respec-given-lab](packages/lab) | [lab](https://hapi.dev/module/lab/) |
+| [respec-given-vitest](packages/vitest) | [Vitest](https://vitest.dev/) |
 | [respec-given-core](packages/core) | building an adapter for another test framework |
 
 See [CHANGELOG.md](CHANGELOG.md) when you upgrade from 1.x.
@@ -24,7 +25,7 @@ The behavior that all adapters share is tested by [specs](specs), which every ad
 
 ## Release
 
-The packages share one version. Update it in all three `package.json` files, as well as the version of `respec-given-core` that the other two depend on, then:
+The packages share one version. Update it in the `package.json` file of every package, as well as the version of `respec-given-core` that the others depend on, then:
 
     npm ci && npm test && npm run test:e2e
     npm publish --workspaces

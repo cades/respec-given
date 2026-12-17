@@ -122,12 +122,23 @@ export interface Core extends GivenClauses {
   it(title: string, test?: TestFunction): void
 }
 
+export interface TestCallbacks<Suite> {
+  /** `test` returns a promise for `Then` clauses, and is passed through unchanged for `it`. */
+  addTestCallback(suite: Suite, label: string, test: TestFunction | undefined): void
+  addSkippedTestCallback(suite: Suite, label: string): void
+}
+
 /** Connects the core to a test framework. */
-export interface CoreOptions<Suite> {
+export interface CoreOptions<Suite> extends TestCallbacks<Suite> {
   rootSuite: Suite
   addSuiteCallback(parent: Suite, title: string): Suite
   addSkippedSuiteCallback(parent: Suite, title: string): Suite
-  /** `test` returns a promise for `Then` clauses, and is passed through unchanged for `it`. */
-  addTestCallback(suite: Suite, label: string, test: TestFunction | undefined): void
+}
+
+/** Adds the clauses to a test framework that keeps its own `describe` and `it`. */
+export interface ClausesOptions<Suite extends object> {
+  /** The suites whose callbacks are running now, from the test file itself to the innermost `describe`. */
+  enclosingSuites(): Suite[]
+  addTestCallback(suite: Suite, label: string, test: () => Promise<void>): void
   addSkippedTestCallback(suite: Suite, label: string): void
 }

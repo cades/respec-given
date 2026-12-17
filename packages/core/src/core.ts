@@ -2,15 +2,29 @@ import co from 'co'
 import isObservable from 'is-observable'
 import observableToPromise from 'observable-to-promise'
 import { isAssertionMeta } from './assertion-meta.ts'
-import { BlockManager, type ExpectationClause, type Preparation } from './block-manager.ts'
+import { BlockManager, createBlock, type Block, type ExpectationClause, type Preparation } from './block-manager.ts'
 import { describeClause } from './describe-clause.ts'
 import { ExpectationNotMetError } from './expectation-not-met-error.ts'
 import { Failure } from './matchers.ts'
 import { createNaturalAssertionError } from './natural-assertion-error.ts'
-import type { Action, Context, Core, CoreOptions, DeclareTest, DeclareVariable, DefineSuite, Expectation } from './types.ts'
+import type {
+  Action,
+  ClausesOptions,
+  Context,
+  Core,
+  CoreOptions,
+  DeclareTest,
+  DeclareVariable,
+  DefineSuite,
+  Expectation,
+  GivenClauses,
+  TestCallbacks,
+} from './types.ts'
 
+/** For a test framework without a `describe` of its own, or with one that runs its callback right away. */
 export function createCore<Suite>(options: CoreOptions<Suite>): Core {
-  const blocks = new BlockManager(options.rootSuite)
+  const enclosingBlocks = [createBlock(options.rootSuite)]
+  const blocks = new BlockManager(() => enclosingBlocks)
 
   function describe(title: string, define: DefineSuite): void {
     if (typeof define !== 'function') throw new Error('Correct usage: describe(title, fn). fn must be a function.')
@@ -22,14 +36,36 @@ export function createCore<Suite>(options: CoreOptions<Suite>): Core {
   }
 
   function defineSuite(suite: Suite, define: DefineSuite): void {
-    blocks.enter(suite)
+    enclosingBlocks.push(createBlock(suite))
     try {
       define.call(suite)
     } finally {
-      blocks.exit()
+      enclosingBlocks.pop()
     }
   }
 
+  return {
+    describe,
+    xdescribe,
+    it: (title, test) => options.addTestCallback(blocks.current.suite, title, test),
+    ...defineClauses(blocks, options),
+  }
+}
+
+/** For a test framework whose own `describe` is used, and that can tell which suites are being defined. */
+export function createClauses<Suite extends object>(options: ClausesOptions<Suite>): GivenClauses {
+  const blockOfSuite = new WeakMap<Suite, Block<Suite>>()
+
+  function blockOf(suite: Suite): Block<Suite> {
+    const block = blockOfSuite.get(suite) ?? createBlock(suite)
+    blockOfSuite.set(suite, block)
+    return block
+  }
+
+  return defineClauses(new BlockManager(() => options.enclosingSuites().map(blockOf)), options)
+}
+
+function defineClauses<Suite>(blocks: BlockManager<Suite>, options: TestCallbacks<Suite>): GivenClauses {
   const declareGiven = (keyword: string): DeclareVariable =>
     variableDeclaration(keyword, (name, fn) => {
       blocks.current.givens.push(name === undefined ? runFor(keyword, fn) : defineLazily(name, fn))
@@ -92,10 +128,6 @@ export function createCore<Suite>(options: CoreOptions<Suite>): Core {
     }
 
   return {
-    describe,
-    xdescribe,
-    it: (title, test) => options.addTestCallback(blocks.current.suite, title, test),
-
     Given: declareGiven('Given'),
     Let: declareGiven('Let'),
     GivenI: declareImmediateGiven('GivenI'),
