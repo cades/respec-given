@@ -4,6 +4,16 @@
 
 Every function gets `$`, which holds the variables of the test. See [execution order](execution-order.md) for when each one runs.
 
+With mocha, the clauses are global. With Vitest and lab, import the ones you use:
+
+```js
+import { Given, When, Then, And, Invariant, Cleanup, Failure } from 'respec-given-vitest'
+```
+
+```js
+const { describe, Given, When, Then, And, Invariant, Cleanup, Failure } = require('respec-given-lab')(lab)
+```
+
 The examples use `context`, which is another name for `describe`. Vitest only has `describe`.
 
 ## Given

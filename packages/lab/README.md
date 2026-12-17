@@ -47,6 +47,8 @@ describe('checkout', () => {
 })
 ```
 
+Take the [other clauses](https://github.com/cades/respec-given/blob/master/docs/clauses.md), such as `And` and `Cleanup`, from `respec-given-lab` in the same way.
+
 The last test fails, and shows why:
 
 ```
