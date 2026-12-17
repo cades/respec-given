@@ -9,7 +9,7 @@ export interface ExpectationClause {
 
 export type Preparation = (ctx: Context) => unknown
 
-interface Block<Suite> {
+export interface Block<Suite> {
   suite: Suite
   givens: Preparation[]
   whens: Preparation[]
@@ -19,41 +19,37 @@ interface Block<Suite> {
   cleanups: Action<Context>[]
 }
 
-/** Tracks the nested suites being declared, outermost first. */
-export class BlockManager<Suite> {
-  readonly #blocks: Block<Suite>[] = []
+export function createBlock<Suite>(suite: Suite): Block<Suite> {
+  return { suite, givens: [], whens: [], thens: [], invariants: [], ands: [], cleanups: [] }
+}
 
-  constructor(rootSuite: Suite) {
-    this.enter(rootSuite)
+/** Gives access to what is declared in the suites around the current position, outermost first. */
+export class BlockManager<Suite> {
+  readonly #enclosingBlocks: () => readonly Block<Suite>[]
+
+  constructor(enclosingBlocks: () => readonly Block<Suite>[]) {
+    this.#enclosingBlocks = enclosingBlocks
   }
 
   get current(): Block<Suite> {
-    return this.#blocks[this.#blocks.length - 1]!
-  }
-
-  enter(suite: Suite): void {
-    this.#blocks.push({ suite, givens: [], whens: [], thens: [], invariants: [], ands: [], cleanups: [] })
-  }
-
-  exit(): void {
-    this.#blocks.pop()
+    return this.#enclosingBlocks().at(-1)!
   }
 
   allGivens(): Preparation[] {
-    return this.#blocks.flatMap((block) => block.givens)
+    return this.#enclosingBlocks().flatMap((block) => block.givens)
   }
 
   allWhens(): Preparation[] {
-    return this.#blocks.flatMap((block) => block.whens)
+    return this.#enclosingBlocks().flatMap((block) => block.whens)
   }
 
   allInvariants(): ExpectationClause[] {
-    return this.#blocks.flatMap((block) => block.invariants)
+    return this.#enclosingBlocks().flatMap((block) => block.invariants)
   }
 
   /** Includes the cleanups that are declared after this call. */
   trackCleanups(): () => Action<Context>[] {
-    const enclosingBlocks = [...this.#blocks]
+    const enclosingBlocks = [...this.#enclosingBlocks()]
     return () => enclosingBlocks.flatMap((block) => block.cleanups)
   }
 }
