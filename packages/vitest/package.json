@@ -1,6 +1,6 @@
 {
   "name": "respec-given-vitest",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "given syntax on top of vitest",
   "keywords": [
     "vitest",
@@ -44,7 +44,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "respec-given-core": "^2.0.0"
+    "respec-given-core": "^2.1.0"
   },
   "peerDependencies": {
     "vitest": ">=4.1"

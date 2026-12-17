@@ -8,8 +8,8 @@ To write tests, install one of these instead:
 
 | Package | For |
 | --- | --- |
-| [respec-given](https://github.com/cades/respec-given/tree/master/packages/mocha) | mocha |
 | [respec-given-vitest](https://github.com/cades/respec-given/tree/master/packages/vitest) | Vitest |
+| [respec-given](https://github.com/cades/respec-given/tree/master/packages/mocha) | mocha |
 | [respec-given-lab](https://github.com/cades/respec-given/tree/master/packages/lab) | lab |
 
 ## Usage
