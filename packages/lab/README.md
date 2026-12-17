@@ -1,6 +1,6 @@
 # respec-given-lab
 
-[![Build Status](https://travis-ci.org/cades/respec-given-lab.svg?branch=master)](https://travis-ci.org/cades/respec-given-lab)
+[![Build Status](https://github.com/cades/respec-given/actions/workflows/ci.yml/badge.svg)](https://github.com/cades/respec-given/actions/workflows/ci.yml)
 
 respec-given-lab is an extension to the lab testing framework. It encourages cleaner, readable, and maintainable specs/tests using `Given`, `When`, and `Then`.
 
@@ -8,33 +8,33 @@ respec-given-lab is an extension to the lab testing framework. It encourages cle
 
 install `respec-given-lab` locally
 
-    npm install --save-dev lab respec-given-lab
+    npm install --save-dev @hapi/lab respec-given-lab
 
 ## Usage
 
 ```javascript
-const Lab = require('lab');
+const Lab = require('@hapi/lab');
 const lab = exports.lab = Lab.script();
 const {describe, context, Given, When, Then, And} = require('respec-given-lab')(lab);
 ```
 
 
+ES modules work as well:
+
+```javascript
+import Lab from '@hapi/lab';
+import respecGivenLab from 'respec-given-lab';
+
+export const lab = Lab.script();
+const {describe, context, Given, When, Then, And} = respecGivenLab(lab);
+```
+
+
 ### Transform test code
 
-`respec-given` provides a tool, which can analysis test code's `Then` expression, gather context information, and generate code that carries these information. When assertion failed (return false), these information are used to evaluate failed Then clause's subexpression and generate diagnosis message for you. Since `lab` already provide `--transform` option, applying the tool is easy. Just write a `transform.js`:
+`respec-given` provides a tool, which can analysis test code's `Then` expression, gather context information, and generate code that carries these information. When assertion failed (return false), these information are used to evaluate failed Then clause's subexpression and generate diagnosis message for you. To apply it to the files in `test`:
 
-```js
-var transform = require('respec-given-lab/transform')
-
-module.exports = [
-  { ext: '.js', transform: (content, filename) => {
-    if (filename.indexOf('node_modules') !== -1)
-      return content
-
-    return transform(content, filename)
-  } }
-]
-```
+    lab --require respec-given-lab/na-loader
 
 #### Why tooling?
 
@@ -62,7 +62,7 @@ On the other hand, if you are using assertion library (like node.js built-in `as
 Here is a spec written in respec-given.
 
 ```javascript
-const Lab = require('lab');
+const Lab = require('@hapi/lab');
 const lab = exports.lab = Lab.script();
 const {describe, context, Given, GivenI, When, Invariant, Then, And} = require('respec-given-lab')(lab);
 

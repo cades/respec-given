@@ -5,8 +5,8 @@
     <a href="https://npmjs.com/package/respec-given">
       <img src="https://img.shields.io/npm/v/respec-given.svg" alt="npm version" />
     </a>
-    <a href="https://travis-ci.org/cades/respec-given">
-      <img src="https://travis-ci.org/cades/respec-given.svg?branch=master" alt="Build Status" />
+    <a href="https://github.com/cades/respec-given/actions/workflows/ci.yml">
+      <img src="https://github.com/cades/respec-given/actions/workflows/ci.yml/badge.svg" alt="Build Status" />
     </a>
     <a href="https://npmjs.com/package/respec-given">
       <img src="https://img.shields.io/npm/dm/respec-given.svg">
@@ -36,7 +36,9 @@
 
 install `respec-given` locally
 
-    npm install --save-dev respec-given
+    npm install --save-dev mocha respec-given
+
+It needs Node.js 22.18 or 24.11, and mocha 10 or later.
 
 ## Usage
 
@@ -46,17 +48,46 @@ with `mocha` command:
 
     mocha --ui respec-given --require respec-given/na-loader
 
+Test files can be CommonJS, ES modules or TypeScript. Node.js runs TypeScript files by itself:
+
+    mocha --ui respec-given --require respec-given/na-loader 'test/**/*.ts'
+
 see more about [natural assertion loaders](#transform-test-code)
+
+
+### TypeScript
+
+Add the types of the global functions to `tsconfig.json`, next to those of mocha (`npm install --save-dev @types/mocha`):
+
+```json
+{
+  "compilerOptions": {
+    "types": ["mocha", "respec-given/globals"]
+  }
+}
+```
+
+`$` accepts any variable. Give it a type to have it checked:
+
+```ts
+interface StackSpec {
+  stack: Stack<string>
+  pop_result: string
+}
+
+When('pop_result', ($: StackSpec) => $.stack.pop())
+Then(($: StackSpec) => $.pop_result === 'top_item')
+```
 
 
 ### Browser
 
 add script tag after load mocha:
 
-    <script src="node_modules/respec-given/mocha/browser.js"></script>
+    <script src="node_modules/respec-given/dist/browser.js"></script>
     <script>mocha.setup('respec-given')</script>
 
-natural assertion transformation tools is not available yet, but you won't wait too long :)
+The natural assertion loader does not work in the browser, so failure messages are simple there.
 
 ## Example
 
@@ -80,7 +111,7 @@ describe('Stack', () => {
     Given('initial_contents', () => [])
     Then($ => $.stack.depth() === 0)
 
-    context("when pushing", => {
+    context("when pushing", () => {
       When($ => $.stack.push('an_item'))
 
       Then($ => $.stack.depth() === 1)
@@ -330,7 +361,7 @@ A *Then* clause forms a mocha test case of a test suite, it is like `it` in clas
 
 1. *Then* should only contain an assertion expression
 2. *Then* should not have any side effects.
-3. *Then* only support synchronous operation. all asynchronous operation should be done in *When* clause.
+3. All asynchronous operation should be done in *When* clause. If *Then* returns a Promise anyway, the test waits for it.
 
 Let me quote [Jim's words](https://github.com/jimweirich/rspec-given#then) here:
 
@@ -394,21 +425,21 @@ example:
 example:
 
 ```
-  Error: Then { $.stack.depth() === 0 }
+  ExpectationNotMetError: Expect truthy value but got false: Then { $.stack.depth() === 0 }
 
-  Invariant expression failed at test/stack_spec.coffee:23:13
+       Invariant expression failed at test/stack_spec.js:23:18
 
-         Invariant { $.stack.empty() === ($.stack.depth() === 0) }
-                       |     |    |  |      |     |    |  |
-                       |     |    |  |      |     |    0  true
-                       |     |    |  |      |     #function#
-                       |     |    |  false  Object{_arr:[]}
-                       |     |    false
-                       |     #function#
-                       Object{_arr:[]}
+       Invariant { $.stack.empty() === ($.stack.depth() === 0) }
+                     |     |    |  |      |     |    |  |
+                     |     |    |  |      |     |    0  true
+                     |     |    |  |      |     [Function: depth]
+                     |     |    |  false  Stack { items: [] }
+                     |     |    false
+                     |     [Function: empty]
+                     Stack { items: [] }
 
-         expected: false
-         to equal: true
+                expected: false
+       to strictly equal: true
 ```
 
 ### Checking for Errors with Natural Assertions
@@ -448,25 +479,27 @@ On the other hand, if you are using assertion library (like node.js built-in `as
 
 #### Ok. Tell me how to use it.
 
-there are 3 Node.js loader out of the box:
+there are 2 Node.js loader out of the box:
 
-- JavaScript loader
+- JavaScript and TypeScript loader, for files in `test`
 
     ```bash
     mocha --ui respec-given --require respec-given/na-loader
     ```
-    
-- CoffeeScript loader
 
-    ```bash
-    mocha --ui respec-given --require respec-given/na-loader/coffee
-    ```
-
-- LiveScript loader
+- LiveScript loader, for files in `test`. Install `livescript` to use it.
 
     ```bash
     mocha --ui respec-given --require respec-given/na-loader/ls
     ```
+
+If your tests are somewhere else, write a file that registers the loader, and `--require` that file instead:
+
+```js
+import { registerNaturalAssertionLoader } from 'respec-given/loader'
+
+registerNaturalAssertionLoader({ pattern: 'src/**/*.spec.ts' })
+```
 
 ## Acknowledgments
 
