@@ -53,21 +53,16 @@ describe('respec-given', { concurrency: true }, () => {
       const project = await Project.create(t, [core, mocha, `mocha@${version}`], MOCHA_FILES)
       const files = Object.keys(MOCHA_FILES)
       const ui = ['--ui', 'respec-given']
-      const loader = ['--require', 'respec-given/na-loader']
 
-      const explained = await project.run('mocha', ...ui, ...loader, ...files)
+      const explained = await project.run('mocha', ...ui, ...files)
       assert.match(explained.output, /6 passing/)
       assert.match(explained.output, /6 failing/)
       for (const file of files) assertExplained(explained.output, file)
       assertDiagram(explained.output)
 
-      const parallel = await project.run('mocha', ...ui, ...loader, '--parallel', ...files)
+      const parallel = await project.run('mocha', ...ui, '--parallel', ...files)
       assert.match(parallel.output, /6 passing[^]*6 failing/)
       for (const file of files) assertExplained(parallel.output, file)
-
-      const withoutLoader = await project.run('mocha', ...ui, 'test/commonjs.js')
-      assert.equal(withoutLoader.exitCode, 1)
-      assert.match(withoutLoader.output, /got false: Then { \$\.stack\.length === 99 }/)
     })
 
   test('runs ES modules in a package of type module', async (t) => {
@@ -79,24 +74,24 @@ describe('respec-given', { concurrency: true }, () => {
     })
 
     const { output } = await project.run(
-      'mocha', '--ui', 'respec-given', '--require', 'respec-given/na-loader', 'test/module.js', 'test/typescript.ts'
+      'mocha', '--ui', 'respec-given', 'test/module.js', 'test/typescript.ts'
     )
     assert.match(output, /2 passing[^]*2 failing/)
     assertExplained(output, 'test/module.js')
     assertExplained(output, 'test/typescript.ts')
   })
 
-  test('explains LiveScript', async (t) => {
+  test('runs TypeScript that Node.js cannot run by itself', async (t) => {
     const { core, mocha } = packed.tarballs
-    const project = await Project.create(t, [core, mocha, 'mocha', 'livescript'], {
-      'test/example.ls': `describe 'livescript', ->\n  Given 'a', -> 1\n  Then -> @a == 1\n  Then -> @a == 2\n`,
+    const project = await Project.create(t, [core, mocha, 'mocha', 'tsx'], {
+      'test/enum.ts': `enum Color { Red } const red: Color = Color.Red; ${MOCHA_SPEC}`,
+      'test/enum.mts': `enum Color { Red } const red: Color = Color.Red; ${MOCHA_SPEC}`,
     })
 
-    const { output } = await project.run(
-      'mocha', '--ui', 'respec-given', '--require', 'respec-given/na-loader/ls', 'test/example.ls'
-    )
-    assert.match(output, /1 passing[^]*1 failing/)
-    assertExplained(output, 'test/example.ls')
+    const { output } = await project.run('mocha', '--ui', 'respec-given', '--require', 'tsx', 'test/enum.ts', 'test/enum.mts')
+    assert.match(output, /2 passing[^]*2 failing/)
+    assert.match(output, /Then expression failed at test\/enum\.ts\n/)
+    assert.match(output, /Then expression failed at test\/enum\.mts\n/)
   })
 
   test('works programmatically and as a browser script', async (t) => {
@@ -164,7 +159,7 @@ describe('respec-given-lab', { concurrency: true }, () => {
             filename.includes('node_modules') ? content : transform(content, 'test/commonjs.js') }]`,
       })
 
-      const loaded = await project.run('lab', '--require', 'respec-given-lab/na-loader', 'test/commonjs.js', 'test/module.mjs')
+      const loaded = await project.run('lab', '--require', 'respec-given-lab/register', 'test/commonjs.js', 'test/module.mjs')
       assert.match(loaded.output, /2 of 4 tests failed/)
       assertExplained(loaded.output, 'test/commonjs.js')
       assertExplained(loaded.output, 'test/module.mjs')

@@ -12,11 +12,20 @@ import {
 
 const CLAUSE = /^(Then|ThenError|ThenFail|Invariant|And)$/
 
+export interface TransformOptions {
+  /** Set to `false` when `source` was compiled, so that its line numbers mean nothing to the user. */
+  hasOriginalPositions?: boolean
+}
+
 /**
- * Passes every natural assertion the means to explain its own failure.
+ * Passes every natural assertion the means to explain its own failure, unless it has them already.
  * Only adds code at the end of a clause, so line numbers stay the same.
  */
-export function transform(source: string, filepath: string): string {
+export function transform(
+  source: string,
+  filepath: string,
+  { hasOriginalPositions = true }: TransformOptions = {}
+): string {
   if (!/\b(Then|Invariant|And)/.test(source)) return source
 
   let file: File
@@ -29,7 +38,9 @@ export function transform(source: string, filepath: string): string {
 
   return clausesIn(file)
     .flatMap(({ call, fn }) => {
-      const meta = describeAssertion(source, file, filepath, fn)
+      const meta = describeAssertion(source, file, fn, ({ line, column }) =>
+        hasOriginalPositions ? `${filepath}:${line}:${column + 1}` : filepath
+      )
       return meta ? [{ offset: call.end! - 1, code: hasTrailingComma(source, call) ? ` ${meta}` : `, ${meta}` }] : []
     })
     .sort((a, b) => b.offset - a.offset)
@@ -52,10 +63,16 @@ function clausesIn(node: Node): { call: CallExpression; fn: FunctionNode }[] {
   if (node.type !== 'CallExpression' || node.callee.type !== 'Identifier' || !CLAUSE.test(node.callee.name))
     return nested
   const fn = node.arguments.find(isFunctionNode)
-  return fn ? [{ call: node, fn }, ...nested] : nested
+  const isExplained = node.arguments.some((argument) => argument.type === 'ObjectExpression')
+  return fn && !isExplained ? [{ call: node, fn }, ...nested] : nested
 }
 
-function describeAssertion(source: string, file: File, filepath: string, fn: FunctionNode): string | undefined {
+function describeAssertion(
+  source: string,
+  file: File,
+  fn: FunctionNode,
+  describeLocation: (position: { line: number; column: number }) => string
+): string | undefined {
   const expression = onlyReturnedExpression(fn)
   if (!expression || fn.async || fn.generator) return undefined
 
@@ -75,7 +92,7 @@ function describeAssertion(source: string, file: File, filepath: string, fn: Fun
 
   const fields = [
     `source: ${JSON.stringify(line.display)}`,
-    `location: ${JSON.stringify(`${filepath}:${expression.loc!.start.line}:${expression.loc!.start.column + 1}`)}`,
+    `location: ${JSON.stringify(describeLocation(expression.loc!.start))}`,
     `evaluators: [${evaluators.join(', ')}]`,
   ]
   if (expression.type === 'BinaryExpression' && fitsOnOneLine(expression)) {

@@ -133,6 +133,7 @@ test('code that only looks like a clause is left alone', () => {
     'Then(check)',
     'Then(() => { prepare(); return 1 === 2 })',
     'Then(() => {}',
+    transform('Then(() => 1 === 2)', 'a.js'),
   ])
     assert.equal(transform(source, 'a.js'), source)
 })

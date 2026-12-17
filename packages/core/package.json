@@ -50,7 +50,6 @@
     "@babel/parser": "^8.1.8",
     "co": "^4.6.0",
     "is-observable": "^3.0.0",
-    "minimatch": "^11.0.15",
     "object-inspect": "^1.14.0",
     "observable-to-promise": "^2.0.0"
   }

@@ -32,9 +32,9 @@ const {describe, context, Given, When, Then, And} = respecGivenLab(lab);
 
 ### Transform test code
 
-`respec-given` provides a tool, which can analysis test code's `Then` expression, gather context information, and generate code that carries these information. When assertion failed (return false), these information are used to evaluate failed Then clause's subexpression and generate diagnosis message for you. To apply it to the files in `test`:
+`respec-given` provides a tool, which can analysis test code's `Then` expression, gather context information, and generate code that carries these information. When assertion failed (return false), these information are used to evaluate failed Then clause's subexpression and generate diagnosis message for you. To apply it to every file that imports `respec-given-lab`:
 
-    lab --require respec-given-lab/na-loader
+    lab --require respec-given-lab/register
 
 #### Why tooling?
 

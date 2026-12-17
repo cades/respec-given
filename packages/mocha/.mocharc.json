@@ -1,6 +1,6 @@
 {
   "ui": "respec-given",
-  "require": "./test/register-loader.ts",
+  "require": "./test/explain-shared-specs.ts",
   "spec": ["test/*.spec.ts"],
   "reporter": "dot"
 }

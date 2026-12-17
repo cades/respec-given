@@ -46,16 +46,18 @@ It needs Node.js 22.18 or 24.11, and mocha 10 or later.
 
 with `mocha` command:
 
-    mocha --ui respec-given --require respec-given/na-loader
+    mocha --ui respec-given
 
-Test files can be CommonJS, ES modules or TypeScript. Node.js runs TypeScript files by itself:
-
-    mocha --ui respec-given --require respec-given/na-loader 'test/**/*.ts'
-
-see more about [natural assertion loaders](#transform-test-code)
+Test files can be CommonJS, ES modules or TypeScript.
 
 
 ### TypeScript
+
+Node.js runs most TypeScript files by itself:
+
+    mocha --ui respec-given 'test/**/*.ts'
+
+If yours need more, for example because they use `enum`, add a tool like [tsx](https://tsx.is): `--require tsx`.
 
 Add the types of the global functions to `tsconfig.json`, next to those of mocha (`npm install --save-dev @types/mocha`):
 
@@ -67,7 +69,7 @@ Add the types of the global functions to `tsconfig.json`, next to those of mocha
 }
 ```
 
-`$` accepts any variable. Give it a type to have it checked:
+The variables of `$` are `any`. Give `$` a type to have them checked:
 
 ```ts
 interface StackSpec {
@@ -87,7 +89,7 @@ add script tag after load mocha:
     <script src="node_modules/respec-given/dist/browser.js"></script>
     <script>mocha.setup('respec-given')</script>
 
-The natural assertion loader does not work in the browser, so failure messages are simple there.
+Test code is not transformed in the browser, so failure messages are [simple](#natural-assertion) there.
 
 ## Example
 
@@ -454,9 +456,9 @@ If you wish to see if the result of a When clause is an Error, you can use the f
 
 ### <a name="transform-test-code"></a>Transform test code
 
-#### What is a *natural assertion loader*?
+When mocha loads a test file, `respec-given` analyses its `Then`, `And` and `Invariant` expressions, and adds code that carries context information. When an assertion fails (returns false), this information is used to evaluate the subexpressions and generate a diagnosis message for you. You don't have to set anything up.
 
-Natural assertion loader is a tool which analysis test code's `Then` expression, gather context information, and generate code that carries these information. When assertion failed (return false), these information are used to evaluate failed Then clause's subexpression and generate diagnosis message for you.
+This happens in the test files themselves, not in the helpers they import.
 
 #### Why tooling?
 
@@ -469,37 +471,7 @@ Because in JavaScript, lexical binding can not be "captured" during execution ti
 
 `Then` received a function, which returns `false`. Even `Then` can know `x`'s existence by analysis `fn.toString()`, `Then` have no way to access `x`. No.
 
-This is a meta-programming problem, which can not be solved in JavaScript itself. That's why we need a loader (preprocessor, transpiler, instrumenter, whatever you like to call it).
-
-#### When do I need it?
-
-When you use natural assertion, transformed test code would generate more helpful error message for you.
-
-On the other hand, if you are using assertion library (like node.js built-in `assert`, `chai.js`, `expect.js`, or `shouldjs`), which provide their diagnosis message already, then you don't need natural assertion loader.
-
-#### Ok. Tell me how to use it.
-
-there are 2 Node.js loader out of the box:
-
-- JavaScript and TypeScript loader, for files in `test`
-
-    ```bash
-    mocha --ui respec-given --require respec-given/na-loader
-    ```
-
-- LiveScript loader, for files in `test`. Install `livescript` to use it.
-
-    ```bash
-    mocha --ui respec-given --require respec-given/na-loader/ls
-    ```
-
-If your tests are somewhere else, write a file that registers the loader, and `--require` that file instead:
-
-```js
-import { registerNaturalAssertionLoader } from 'respec-given/loader'
-
-registerNaturalAssertionLoader({ pattern: 'src/**/*.spec.ts' })
-```
+This is a meta-programming problem, which can not be solved in JavaScript itself. That's why we need to transform the code (preprocess, transpile, instrument, whatever you like to call it).
 
 ## Acknowledgments
 

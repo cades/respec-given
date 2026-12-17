@@ -38,22 +38,9 @@
       "types": "./dist/globals.d.ts",
       "default": "./dist/globals.js"
     },
-    "./loader": {
-      "types": "./dist/loader.d.ts",
-      "default": "./dist/loader.js"
-    },
-    "./na-loader": {
-      "types": "./dist/na-loader/index.d.ts",
-      "default": "./dist/na-loader/index.js"
-    },
-    "./na-loader/ls": {
-      "types": "./dist/na-loader/ls.d.ts",
-      "default": "./dist/na-loader/ls.js"
-    },
     "./browser": "./dist/browser.js",
     "./package.json": "./package.json"
   },
-  "sideEffects": true,
   "scripts": {
     "build": "esbuild src/browser.ts --bundle --minify --format=iife --target=es2023 --outfile=dist/browser.js --allow-overwrite",
     "test": "mocha"
@@ -62,12 +49,6 @@
     "respec-given-core": "^2.0.0"
   },
   "peerDependencies": {
-    "livescript": ">=1.6",
     "mocha": ">=10"
-  },
-  "peerDependenciesMeta": {
-    "livescript": {
-      "optional": true
-    }
   }
 }
