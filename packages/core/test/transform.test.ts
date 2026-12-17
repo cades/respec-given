@@ -113,11 +113,13 @@ for (const [name, source] of Object.entries({
   })
 
 test('line numbers stay the same', () => {
-  const source = `Then($ =>\n  $.a ===\n  1\n)\nthrow new Error()\n`
-  const transformed = transform(source, 'a.js')
+  for (const expression of ['$.a ===\n 1', '$.a ===\n `\n`', '$.a ===\n "\\\n"', '$.a(() => {\n b()\n c() })']) {
+    const source = `Then($ => ${expression}\n)\nthrow new Error()\n`
+    const transformed = transform(source, 'a.js')
 
-  assert.notEqual(transformed, source)
-  assert.equal(transformed.split('\n').indexOf('throw new Error()'), 4)
+    assert.notEqual(transformed, source)
+    assert.equal(transformed.split('\n').length, source.split('\n').length)
+  }
 })
 
 test('TypeScript is accepted in .ts files', () => {

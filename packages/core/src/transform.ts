@@ -122,10 +122,10 @@ function valuesWorthShowing(node: Node): Node[] {
   return isShown ? [node, ...nested] : nested
 }
 
-/** A line break is only safe to remove outside of statements, templates and JSX. */
+/** A line break is only safe to remove outside of statements, strings and JSX. */
 function fitsOnOneLine(node: Node): boolean {
   if (node.loc!.start.line === node.loc!.end.line) return true
-  if (/^(BlockStatement|ClassBody|TemplateElement|JSXElement|JSXFragment)$/.test(node.type)) return false
+  if (/^(BlockStatement|ClassBody|StringLiteral|TemplateElement|JSXElement|JSXFragment)$/.test(node.type)) return false
   return childrenOf(node).every(({ child }) => fitsOnOneLine(child))
 }
 

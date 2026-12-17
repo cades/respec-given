@@ -47,15 +47,7 @@ Because in JavaScript, lexical binding can not be "captured" during execution ti
 
 `Then` received a function, which returns `false`. Even `Then` can know `x`'s existence by analysis `fn.toString()`, `Then` have no way to access `x`. No.
 
-This is a meta-programming problem, which can not be solved in JavaScript itself. That's why we need a loader (preprocessor, transpiler, instrumenter, whatever you like to call it).
-
-#### When do I need it?
-
-When you use natural assertion, transformed test code would generate more helpful error message for you.
-
-On the other hand, if you are using assertion library (like node.js built-in `assert`, `chai.js`, `expect.js`, or `shouldjs`), which provide their diagnosis message already, then you don't need natural assertion loader.
-
-
+This is a meta-programming problem, which can not be solved in JavaScript itself. That's why we need to transform the code (preprocess, transpile, instrument, whatever you like to call it).
 
 ## Example
 
