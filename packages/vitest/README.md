@@ -1,6 +1,4 @@
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/cades/respec-given/master/docs/hero.svg" alt="respec-given" width="100%">
-</h1>
+<h1 align="center">respec-given-vitest</h1>
 
 <p align="center">
   <b>Tests made of <code>Given</code>, <code>When</code> and <code>Then</code>, that explain why they fail</b><br>
