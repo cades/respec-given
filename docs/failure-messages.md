@@ -41,10 +41,10 @@ The message then only says which clause failed. This happens when the clause
 
 - does more than return one expression, for example two statements
 - is an `async` function or a generator
-- is in a helper file that the test file imports
+- is in a helper file that the test file imports. With Vitest and lab, a helper that imports `respec-given-vitest` or `respec-given-lab` itself does show them
 - runs in the browser
 - has another name, for example `const { Then: Expect } = given()`
-- runs in lab without `--require respec-given-lab/register`
+- runs in Vitest without the [plugin](../packages/vitest#readme), or in lab without `--require respec-given-lab/register`
 
 Wait for promises in `When`, so that the `Then` can stay a plain expression.
 

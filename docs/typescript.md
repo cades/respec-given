@@ -1,6 +1,6 @@
 # TypeScript
 
-Node.js runs most TypeScript files by itself:
+With mocha, Node.js runs most TypeScript files by itself:
 
 ```sh
 npx mocha --ui respec-given 'test/**/*.ts'
@@ -20,7 +20,7 @@ With mocha, the clauses are global. Add their types to `tsconfig.json`, next to 
 }
 ```
 
-With lab, there is nothing to set up.
+With Vitest and lab, you import the clauses, so there is nothing to set up.
 
 ## Types of the variables
 
@@ -46,7 +46,7 @@ describe('checkout', () => {
 })
 ```
 
-With lab, it is `respecGivenLab<Checkout>(lab)`.
+With Vitest, import `given` from `respec-given-vitest`. With lab, it is `respecGivenLab<Checkout>(lab)`.
 
 TypeScript now reports a misspelled variable, in `$.price` as well as in `Given('price', ...)`, and a value of the wrong type.
 

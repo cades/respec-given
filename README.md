@@ -4,7 +4,7 @@
 
 <p align="center">
   <b>Tests made of <code>Given</code>, <code>When</code> and <code>Then</code>, that explain why they fail</b><br>
-  for <a href="https://mochajs.org/">mocha</a> and <a href="https://hapi.dev/module/lab/">lab</a>
+  for <a href="https://mochajs.org/">mocha</a>, <a href="https://vitest.dev/">Vitest</a> and <a href="https://hapi.dev/module/lab/">lab</a>
 </p>
 
 <p align="center">
@@ -29,16 +29,15 @@
 
 ## Install
 
-You need Node.js 22.18+ or 24.11+, and mocha 10 or later.
+You need Node.js 22.18+ or 24.11+.
 
-```sh
-npm install --save-dev mocha respec-given
-npx mocha --ui respec-given
-```
+| With | Install | Then |
+| --- | --- | --- |
+| mocha 10+ | `npm install --save-dev mocha respec-given` | Run `npx mocha --ui respec-given`. [More](packages/mocha#readme) |
+| Vitest 4.1+ | `npm install --save-dev vitest respec-given-vitest` | [Add the plugin](packages/vitest#readme) |
+| lab 25+ | `npm install --save-dev @hapi/lab respec-given-lab` | [Import the clauses](packages/lab#readme) |
 
-The clauses are global, so there is nothing to import. Test files can be CommonJS, ES modules or [TypeScript](docs/typescript.md).
-
-Using lab? See [respec-given-lab](packages/lab).
+Test files can be CommonJS, ES modules or [TypeScript](docs/typescript.md).
 
 ## What runs when
 
@@ -69,7 +68,7 @@ A named `Given` does not run where you write it. It runs when something reads it
 
 - Only `false` fails a `Then`. `0`, `''` and `undefined` pass.
 - Write `Given`, `When` and `Invariant` above the `Then` they are for.
-- You see the values only for a `Then` in the test file itself, not for one in a helper it imports.
+- The values show up for a plain expression. [Some clauses](docs/failure-messages.md#when-the-values-are-missing) only tell you that they failed.
 
 ## More
 
@@ -92,6 +91,7 @@ npm run test:e2e    # install the packed packages in fresh projects and run them
 | Folder | Package | For |
 | --- | --- | --- |
 | [packages/mocha](packages/mocha) | `respec-given` | mocha |
+| [packages/vitest](packages/vitest) | `respec-given-vitest` | Vitest |
 | [packages/lab](packages/lab) | `respec-given-lab` | lab |
 | [packages/core](packages/core) | `respec-given-core` | connecting another test framework |
 | [specs](specs) | | the behavior that every package shares, tested in each of them |

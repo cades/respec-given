@@ -67,6 +67,8 @@ describe('box', () => {
 })
 ```
 
+With Vitest, an inner `describe` also sees what is written below it in the outer one, because Vitest runs its callback later.
+
 ### Every `And` runs for every `Then` in its block
 
 Two `Then`s and two `And`s in one block make two tests, and each one runs both `And`s. Use a `context` for each `Then` to keep them apart.

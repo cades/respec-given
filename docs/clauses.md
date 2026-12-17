@@ -4,6 +4,8 @@
 
 Every function gets `$`, which holds the variables of the test. See [execution order](execution-order.md) for when each one runs.
 
+The examples use `context`, which is another name for `describe`. Vitest only has `describe`.
+
 ## Given
 
 Sets the scene.
@@ -180,6 +182,6 @@ Two more clauses turn a test around. They are meant for testing test helpers:
 
 ## Skipping
 
-`Then.skip`, `describe.skip`, `context.skip` and `it.skip` work as in mocha, and so do `xdescribe`, `xcontext` and `xit`.
+`Then.skip` skips one `Then`. With mocha and lab, there are also `describe.skip`, `context.skip`, `it.skip`, `xdescribe`, `xcontext` and `xit`. With Vitest, use `describe.skip` and `it.skip` from Vitest.
 
 `it` still works next to the clauses, but it does not get a `$`, and does not run any `Given` or `When`.
