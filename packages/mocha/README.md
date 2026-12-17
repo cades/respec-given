@@ -69,17 +69,33 @@ Add the types of the global functions to `tsconfig.json`, next to those of mocha
 }
 ```
 
-The variables of `$` are `any`. Give `$` a type to have them checked:
+The variables of `$` are `any`. Declare their types once, at the top of the test file, to have them checked:
 
 ```ts
+import { given } from 'respec-given'
+
 interface StackSpec {
   stack: Stack<string>
-  pop_result: string
+  pop_result: string | undefined
 }
 
-When('pop_result', ($: StackSpec) => $.stack.pop())
-Then(($: StackSpec) => $.pop_result === 'top_item')
+const { Given, When, Then } = given<StackSpec>()
+
+describe('Stack', () => {
+  Given('stack', () => stack_with(['second_item', 'top_item']))
+  When('pop_result', $ => $.stack.pop())
+  Then($ => $.pop_result === 'top_item')
+})
 ```
+
+TypeScript now reports a misspelled variable, in `$.stack` as well as in `Given('stack', ...)`, and a value of the wrong type.
+
+- TypeScript cannot see whether a `Given` is missing. `$.stack` is `undefined` then, whatever its type says.
+- `Given` and `Let` do not wait for a promise, so the variable has to be declared as one: `user: Promise<User>`. `GivenI`, `LetI` and `When` do wait: `user: User`.
+- `When` stores what the function throws. Declare a result that may fail as `string | Error`.
+- Keep the names `Then`, `And` and `Invariant`. Under another name, their failure messages are [simple](#simple-failure-message).
+
+To type a single clause, annotate `$`: `Then(($: StackSpec) => $.pop_result === 'top_item')`.
 
 
 ### Browser

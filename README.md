@@ -24,7 +24,7 @@ The behavior that all adapters share is tested by [specs](specs), which every ad
 
 ## Release
 
-The packages share one version. Update it in all three `package.json` files, then:
+The packages share one version. Update it in all three `package.json` files, as well as the version of `respec-given-core` that the other two depend on, then:
 
     npm ci && npm test && npm run test:e2e
     npm publish --workspaces

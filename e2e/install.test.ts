@@ -26,6 +26,19 @@ const MOCHA_FILES = {
   'test/typescript.ts': `const a: number = 1; ${MOCHA_SPEC}`,
 }
 
+const TYPED_CLAUSES = `
+  interface Stack { stack: number[]; popped: number | undefined }
+  DECLARATION
+  describe('typed', () => {
+    ${CLAUSES}
+    const mistakes = () => {
+      // @ts-expect-error
+      Then($ => $.stak.length === 1)
+      // @ts-expect-error
+      Given('stack', () => 1)
+    }
+  })`
+
 let packed: Awaited<ReturnType<typeof packPackages>>
 before(async () => {
   packed = await packPackages()
@@ -136,6 +149,66 @@ describe('respec-given', { concurrency: true }, () => {
 
     assert.deepEqual(await project.run('tsc'), { exitCode: 0, output: '' })
   })
+
+  test('checks the variables of a test file that declares their types', async (t) => {
+    const { core, mocha } = packed.tarballs
+    const clauses = TYPED_CLAUSES.replace('DECLARATION', 'const { Given, When, Then } = given<Stack>()')
+    const files = {
+      'test/typescript.ts': `import { given } from 'respec-given'; ${clauses}`,
+      'test/module.mts': `import { given } from 'respec-given'; ${clauses}`,
+      'test/commonjs.cts': `import respecGiven = require('respec-given'); const { given } = respecGiven; ${clauses}`,
+    }
+    const project = await Project.create(t, [core, mocha, 'mocha', '@types/mocha', 'typescript', 'tsx'], {
+      'tsconfig.json': JSON.stringify({
+        compilerOptions: { strict: true, noEmit: true, module: 'nodenext', types: ['mocha', 'respec-given/globals'] },
+        include: ['test'],
+      }),
+      ...files,
+    })
+    assert.deepEqual(await project.run('tsc'), { exitCode: 0, output: '' })
+
+    const modules = ['test/typescript.ts', 'test/module.mts']
+    const { output } = await project.run('mocha', '--ui', 'respec-given', ...modules)
+    assert.match(output, /2 passing[^]*2 failing/)
+    for (const file of modules) assertExplained(output, file)
+    assertDiagram(output)
+
+    const compiled = await project.run('mocha', '--ui', 'respec-given', '--require', 'tsx', ...Object.keys(files))
+    assert.match(compiled.output, /3 passing[^]*3 failing/)
+  })
+
+  test('lets several test files import the clauses from one module', async (t) => {
+    const { core, mocha } = packed.tarballs
+    const spec = (name: string): string => `
+      import { Given, Then } from './clauses.mjs'
+      describe('${name}', () => {
+        describe('outer', () => {
+          Given('value', () => 1)
+          Then('has the variable', $ => $.value === 1)
+          Then.skip('is skipped', $ => $.value === 1)
+        })
+        Then('does not have the variable', $ => !('value' in $))
+      })`
+    const project = await Project.create(t, [core, mocha, 'mocha'], {
+      'test/clauses.mjs': `import { given } from 'respec-given'; export const { Given, Then } = given()`,
+      'test/first.mjs': spec('first'),
+      'test/second.mjs': spec('second'),
+    })
+
+    const { output } = await project.run(
+      'mocha', '--ui', 'respec-given', '--reporter', 'json', 'test/first.mjs', 'test/second.mjs'
+    )
+    const titles = (tests: { fullTitle: string }[]): string[] => tests.map(({ fullTitle }) => fullTitle).sort()
+    const { passes, pending, failures } = JSON.parse(output)
+    assert.deepEqual(titles(failures), [])
+    assert.deepEqual(titles(pending), ['first outer is skipped', 'second outer is skipped'])
+    assert.deepEqual(titles(passes), [
+      'first does not have the variable',
+      'first outer has the variable',
+      'second does not have the variable',
+      'second outer has the variable',
+    ])
+  })
 })
 
 describe('respec-given-lab', { concurrency: true }, () => {
@@ -168,4 +241,24 @@ describe('respec-given-lab', { concurrency: true }, () => {
       assert.match(transformed.output, /1 of 2 tests failed/)
       assertExplained(transformed.output, 'test/commonjs.js')
     })
+
+  test('checks the variables of a test file that declares their types', async (t) => {
+    const { core, lab } = packed.tarballs
+    const declaration = 'export const lab = Lab.script(); const { describe, Given, When, Then } = respecGivenLab<Stack>(lab)'
+    const project = await Project.create(t, [core, lab, '@hapi/lab', '@types/node', 'typescript'], {
+      'tsconfig.json': JSON.stringify({
+        compilerOptions: { strict: true, noEmit: true, module: 'nodenext', types: ['node'] },
+        include: ['test'],
+      }),
+      'test/typed.mts': `
+        import Lab from '@hapi/lab'
+        import respecGivenLab from 'respec-given-lab'
+        ${TYPED_CLAUSES.replace('DECLARATION', declaration)}`,
+    })
+    assert.deepEqual(await project.run('tsc'), { exitCode: 0, output: '' })
+
+    const { output } = await project.run('lab', '--require', 'respec-given-lab/register', 'test/typed.mts')
+    assert.match(output, /1 of 2 tests failed/)
+    assertExplained(output, 'test/typed.mts')
+  })
 })
