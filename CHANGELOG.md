@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Declare the types of the variables on `$` once per test file: `given<Variables>()` from `respec-given`, or `respecGivenLab<Variables>(lab)`.
+
 ## 2.0.0
 
 `respec-given`, `respec-given-core` and `respec-given-lab` now live in one repository and share one version.

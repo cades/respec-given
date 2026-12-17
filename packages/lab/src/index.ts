@@ -1,4 +1,4 @@
-import { createCore, type Core, type DefineSuite, type GivenClauses, type TestFunction } from 'respec-given-core'
+import { createCore, type Core, type DefineSuite, type GivenClauses, type TestFunction, type TypedClauses } from 'respec-given-core'
 
 type Options = Record<string, unknown>
 
@@ -28,7 +28,7 @@ export interface DeclareLabTest {
   (title: string, options: Options, test: TestFunction): void
 }
 
-export interface RespecGivenLab extends GivenClauses {
+export interface LabSuites {
   describe: DescribeSuite & { skip: DescribeSuite }
   context: DescribeSuite & { skip: DescribeSuite }
   xdescribe: DescribeSuite
@@ -38,7 +38,17 @@ export interface RespecGivenLab extends GivenClauses {
   xit: DeclareLabTest
 }
 
-function respecGivenLab(lab: LabScript, { inlineSuite = false }: RespecGivenLabOptions = {}): RespecGivenLab {
+export interface RespecGivenLab extends LabSuites, GivenClauses {}
+
+/** For a test file that declares once, as `C`, which variables `$` holds. */
+export interface TypedRespecGivenLab<C extends object> extends LabSuites, TypedClauses<C> {}
+
+function respecGivenLab(lab: LabScript, options?: RespecGivenLabOptions): RespecGivenLab
+function respecGivenLab<C extends object>(lab: LabScript, options?: RespecGivenLabOptions): TypedRespecGivenLab<C>
+function respecGivenLab(
+  lab: LabScript,
+  { inlineSuite = false }: RespecGivenLabOptions = {}
+): RespecGivenLab | TypedRespecGivenLab<any> {
   const titles: string[] = []
   let skippedSuites = 0
 

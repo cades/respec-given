@@ -3,7 +3,7 @@ export interface Context {
   [name: string]: any
 }
 
-export type Done = (error?: unknown, result?: unknown) => void
+export type Done<V = unknown> = (error?: unknown, result?: V) => void
 
 /** Anything, but spelled out so that TypeScript can infer the type of `yield` in a generator. */
 type ActionResult = Generator<unknown, unknown, any> | {} | null | undefined | void
@@ -56,6 +56,59 @@ export interface GivenClauses {
   Invariant: DeclareExpectation
   And: DeclareExpectation
   Cleanup: <C extends object = Context>(fn: Action<C>) => void
+  Failure: MatchFailure
+}
+
+/** Computes a variable when it is first used, so there is no waiting for a promise or a callback. */
+export type LazyValue<C, V> = (this: C, $: C) => V
+
+interface ObservableLike {
+  subscribe(observer: any): unknown
+}
+
+/** Computes a variable before the test continues. Returns nothing when it passes the value to `done`. */
+export type ImmediateValue<C, V> = (
+  this: C,
+  $: C,
+  done: Done<V>
+) => V | PromiseLike<V> | Generator<unknown, V, any> | ObservableLike | void
+
+export interface DeclareTypedLazyVariable<C extends object> {
+  (fn: Action<C>): void
+  <K extends keyof C & string>(name: K, fn: LazyValue<C, C[K]>): void
+  (variables: { [K in keyof C & string]?: LazyValue<C, C[K]> }): void
+}
+
+export interface DeclareTypedImmediateVariable<C extends object> {
+  (fn: Action<C>): void
+  <K extends keyof C & string>(name: K, fn: ImmediateValue<C, C[K]>): void
+  (variables: { [K in keyof C & string]?: ImmediateValue<C, C[K]> }): void
+}
+
+export type DeclareTypedExpectation<C extends object> = (fn: Expectation<C>) => void
+
+export interface DeclareTypedTest<C extends object> {
+  (fn: Expectation<C>): void
+  (label: string, fn: Expectation<C>): void
+}
+
+export interface DeclareTypedSkippableTest<C extends object> extends DeclareTypedTest<C> {
+  skip: DeclareTypedTest<C>
+}
+
+/** The clauses of a test file that declares once, as `C`, which variables `$` holds. */
+export interface TypedClauses<C extends object> {
+  Given: DeclareTypedLazyVariable<C>
+  GivenI: DeclareTypedImmediateVariable<C>
+  Let: DeclareTypedLazyVariable<C>
+  LetI: DeclareTypedImmediateVariable<C>
+  When: DeclareTypedImmediateVariable<C>
+  Then: DeclareTypedSkippableTest<C>
+  ThenError: DeclareTypedTest<C>
+  ThenFail: DeclareTypedTest<C>
+  Invariant: DeclareTypedExpectation<C>
+  And: DeclareTypedExpectation<C>
+  Cleanup: (fn: Action<C>) => void
   Failure: MatchFailure
 }
 
