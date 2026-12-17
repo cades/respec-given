@@ -50,7 +50,7 @@ With Vitest, import `given` from `respec-given-vitest`. With lab, it is `respecG
 
 TypeScript now reports a misspelled variable, in `$.price` as well as in `Given('price', ...)`, and a value of the wrong type.
 
-This needs a version after 2.0.0.
+This needs 2.1.0 or later.
 
 To type a single clause, annotate `$`: `Then(($: Checkout) => $.total === 90)`.
 

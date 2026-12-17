@@ -1,6 +1,6 @@
 {
   "name": "respec-given-lab",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "given syntax on top of lab testing framework",
   "keywords": [
     "lab",
@@ -48,7 +48,7 @@
     "test": "lab --require ./test/explain-shared-specs.ts --require respec-given-lab/register --leaks test/given.spec.ts"
   },
   "dependencies": {
-    "respec-given-core": "^2.0.0"
+    "respec-given-core": "^2.1.0"
   },
   "peerDependencies": {
     "@hapi/lab": ">=25"

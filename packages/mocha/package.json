@@ -1,6 +1,6 @@
 {
   "name": "respec-given",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "bring rspec-given to JS world, on mocha",
   "keywords": [
     "mocha",
@@ -46,7 +46,7 @@
     "test": "mocha"
   },
   "dependencies": {
-    "respec-given-core": "^2.0.0"
+    "respec-given-core": "^2.1.0"
   },
   "peerDependencies": {
     "mocha": ">=10"

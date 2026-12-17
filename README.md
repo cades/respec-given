@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>Tests made of <code>Given</code>, <code>When</code> and <code>Then</code>, that explain why they fail</b><br>
-  for <a href="https://mochajs.org/">mocha</a>, <a href="https://vitest.dev/">Vitest</a> and <a href="https://hapi.dev/module/lab/">lab</a>
+  for <a href="https://vitest.dev/">Vitest</a>, <a href="https://mochajs.org/">mocha</a> and <a href="https://hapi.dev/module/lab/">lab</a>
 </p>
 
 <p align="center">
@@ -31,8 +31,8 @@ You need Node.js 22.18+ or 24.11+.
 
 | With | Install | Then |
 | --- | --- | --- |
-| mocha 10+ | `npm install --save-dev mocha respec-given` | Run `npx mocha --ui respec-given`. [More](packages/mocha#readme) |
 | Vitest 4.1+ | `npm install --save-dev vitest respec-given-vitest` | [Add the plugin](packages/vitest#readme) |
+| mocha 10+ | `npm install --save-dev mocha respec-given` | Run `npx mocha --ui respec-given`. [More](packages/mocha#readme) |
 | lab 25+ | `npm install --save-dev @hapi/lab respec-given-lab` | [Import the clauses](packages/lab#readme) |
 
 Test files can be CommonJS, ES modules or [TypeScript](docs/typescript.md).
@@ -88,8 +88,8 @@ npm run test:e2e    # install the packed packages in fresh projects and run them
 
 | Folder | Package | For |
 | --- | --- | --- |
-| [packages/mocha](packages/mocha) | `respec-given` | mocha |
 | [packages/vitest](packages/vitest) | `respec-given-vitest` | Vitest |
+| [packages/mocha](packages/mocha) | `respec-given` | mocha |
 | [packages/lab](packages/lab) | `respec-given-lab` | lab |
 | [packages/core](packages/core) | `respec-given-core` | connecting another test framework |
 | [specs](specs) | | the behavior that every package shares, tested in each of them |
