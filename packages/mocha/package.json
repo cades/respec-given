@@ -1,0 +1,54 @@
+{
+  "name": "respec-given",
+  "version": "2.0.0",
+  "description": "bring rspec-given to JS world, on mocha",
+  "keywords": [
+    "mocha",
+    "rspec",
+    "given",
+    "when",
+    "then",
+    "test",
+    "tdd",
+    "bdd"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "cades kao",
+    "email": "cadeskao@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cades/respec-given.git",
+    "directory": "packages/mocha"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./globals": {
+      "types": "./dist/globals.d.ts",
+      "default": "./dist/globals.js"
+    },
+    "./browser": "./dist/browser.js",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "esbuild src/browser.ts --bundle --minify --format=iife --target=es2023 --outfile=dist/browser.js --allow-overwrite",
+    "test": "mocha"
+  },
+  "dependencies": {
+    "respec-given-core": "^2.0.0"
+  },
+  "peerDependencies": {
+    "mocha": ">=10"
+  }
+}

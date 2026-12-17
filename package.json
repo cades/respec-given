@@ -1,48 +1,34 @@
 {
-  "name": "respec-given",
-  "version": "1.2.1",
-  "description": "bring rspec-given to JS world, on mocha",
-  "author": {
-    "name": "cades kao",
-    "email": "cadeskao@gmail.com"
-  },
-  "main": "./index.js",
-  "dependencies": {
-    "convert-source-map": "1.2.0",
-    "diff": "2.2.3",
-    "livescript": "1.5.0",
-    "minimatch": "3.0.0",
-    "respec-given-core": "1.2.1",
-    "stringifier": "1.3.0",
-    "yamljs": "0.2.7"
-  },
-  "peerDependencies": {
-    "mocha": ">=1.20.1"
-  },
-  "devDependencies": {
-    "expect.js": "0.3.1",
-    "mocha": "2.4.3",
-    "testem": "1.8.1",
-    "zen-observable": "0.2.1"
+  "name": "respec-given-monorepo",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "workspaces": [
+    "packages/core",
+    "packages/mocha",
+    "packages/lab"
+  ],
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
   },
   "scripts": {
-    "test": "npm run link && mocha",
-    "tdd": "testem",
-    "build": "browserify mocha/browser-entry.js -o mocha/browser.js",
-    "link": "rm -rf node_modules/respec-given && mkdir -p node_modules/respec-given && cd node_modules/respec-given && ln -s ../../package.json package.json && ln -s ../../index.js index.js && ln -s ../../lib lib && ln -s ../../mocha mocha && cd -"
+    "build": "tsc --build && npm run build --workspaces --if-present",
+    "clean": "rm -rf packages/*/dist packages/*/*.tsbuildinfo",
+    "typecheck": "tsc --project tsconfig.test.json",
+    "test": "npm run build && npm run typecheck && npm test --workspaces",
+    "test:e2e": "npm run clean && npm run build && node --test e2e/*.test.ts"
   },
-  "keywords": [
-    "mocha",
-    "rspec",
-    "given",
-    "when",
-    "then",
-    "test",
-    "tdd",
-    "bdd"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/cades/respec-given"
+  "devDependencies": {
+    "@babel/types": "^8.1.8",
+    "@hapi/lab": "^26.0.1",
+    "@types/co": "^4.6.6",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^26.6.12",
+    "@types/object-inspect": "^1.13.0",
+    "@types/zen-observable": "^0.8.7",
+    "esbuild": "^0.28.2",
+    "mocha": "^12.0.3",
+    "typescript": "^7.0.2",
+    "zen-observable": "^0.10.0"
   }
 }

@@ -1,0 +1,6 @@
+{
+  "ui": "respec-given",
+  "require": "./test/explain-shared-specs.ts",
+  "spec": ["test/*.spec.ts"],
+  "reporter": "dot"
+}

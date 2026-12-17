@@ -1,0 +1,56 @@
+{
+  "name": "respec-given-core",
+  "version": "2.0.0",
+  "description": "given extension as a library",
+  "keywords": [
+    "rspec",
+    "given",
+    "when",
+    "then",
+    "test",
+    "tdd",
+    "bdd"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "cades kao",
+    "email": "cadeskao@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cades/respec-given.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./loader": {
+      "types": "./dist/loader.d.ts",
+      "default": "./dist/loader.js"
+    },
+    "./transform": {
+      "types": "./dist/transform.d.ts",
+      "default": "./dist/transform.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "dependencies": {
+    "@babel/parser": "^8.1.8",
+    "co": "^4.6.0",
+    "is-observable": "^3.0.0",
+    "object-inspect": "^1.14.0",
+    "observable-to-promise": "^2.0.0"
+  }
+}

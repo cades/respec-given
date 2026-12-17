@@ -1,7 +1,0 @@
---timeout 500
---bail
-
--R respec-given/mocha/tap-reporter
--u respec-given
-
-test/1SAFE/*.js
