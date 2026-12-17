@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/cades/respec-given/master/docs/demo.svg" alt="A spec for a checkout function is run. One Then fails, and the message shows the value of each part: $.total is 99.9, $.price is 100, $.price * 0.9 is 90" width="774">
+  <img src="https://raw.githubusercontent.com/cades/respec-given/master/docs/demo-mocha.svg" alt="A spec for a checkout function is run. One Then fails, and the message shows the value of each part: $.total is 99.9, $.price is 100, $.price * 0.9 is 90" width="774">
 </p>
 
 ## Install

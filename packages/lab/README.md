@@ -26,7 +26,7 @@ npx lab --require respec-given-lab/register
 ```js
 const Lab = require('@hapi/lab')
 const lab = exports.lab = Lab.script()
-const { describe, context, Given, When, Then } = require('respec-given-lab')(lab)
+const { describe, Given, When, Then } = require('respec-given-lab')(lab)
 
 const checkout = (price, coupon) => coupon ? price - coupon.off : price
 
@@ -37,7 +37,7 @@ describe('checkout', () => {
 
   Then($ => $.total === $.price)
 
-  context('with a 10% coupon', () => {
+  describe('with a 10% coupon', () => {
     Given('coupon', () => ({ off: 0.1 }))
 
     Then($ => $.total === $.price * 0.9)
@@ -62,7 +62,7 @@ import Lab from '@hapi/lab'
 import respecGivenLab from 'respec-given-lab'
 
 export const lab = Lab.script()
-const { describe, context, Given, When, Then } = respecGivenLab(lab)
+const { describe, Given, When, Then } = respecGivenLab(lab)
 ```
 
 ### TypeScript
@@ -76,7 +76,7 @@ interface Checkout {
   total: number
 }
 
-const { describe, context, Given, When, Then } = respecGivenLab<Checkout>(lab)
+const { describe, Given, When, Then } = respecGivenLab<Checkout>(lab)
 ```
 
 [TypeScript](https://github.com/cades/respec-given/blob/master/docs/typescript.md#good-to-know) lists what is checked and what is not.

@@ -21,7 +21,7 @@
 | Feature | What it means |
 | --- | --- |
 | **Failures that explain themselves** | Write a plain expression. When it is false, you see the value of every part |
-| **One change per case** | Replace one `Given` in an inner `context`, and everything that uses it follows |
+| **One change per case** | Replace one `Given` in an inner `describe`, and everything that uses it follows |
 | **Nothing to reset** | Every `Then` is a test of its own, with a new `$` |
 | **Async without ceremony** | `When` waits for promises, callbacks, generators and observables |
 
@@ -39,7 +39,7 @@ Test files can be CommonJS, ES modules or [TypeScript](docs/typescript.md).
 
 ## What runs when
 
-A named `Given` does not run where you write it. It runs when something reads it, so an inner `context` can still replace it.
+A named `Given` does not run where you write it. It runs when something reads it, so an inner `describe` can still replace it.
 
 <p align="center">
   <img src="docs/order.svg" alt="For the last Then: the When starts first, the Given of price runs when $.price is read, the inner Given of coupon runs when $.coupon is read, and then the Then checks the result. The outer Given of coupon never runs" width="880">

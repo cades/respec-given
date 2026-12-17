@@ -29,7 +29,7 @@ describe('box', () => {
   GivenI('early', $ => $.size * 10)
   Given('late', $ => $.size * 10)
 
-  context('with another size', () => {
+  describe('with another size', () => {
     Given('size', () => 3)
 
     Then($ => $.late === 30)
@@ -71,7 +71,7 @@ With Vitest, an inner `describe` also sees what is written below it in the outer
 
 ### Every `And` runs for every `Then` in its block
 
-Two `Then`s and two `And`s in one block make two tests, and each one runs both `And`s. Use a `context` for each `Then` to keep them apart.
+Two `Then`s and two `And`s in one block make two tests, and each one runs both `And`s. Use a `describe` for each `Then` to keep them apart.
 
 ## Why there is a `$`
 
@@ -83,7 +83,7 @@ describe('checkout', () => {
   const coupon = null
   const total = checkout(price, coupon)
 
-  context('with a 10% coupon', () => {
+  describe('with a 10% coupon', () => {
     const coupon = { off: 0.1 }   // `total` is still the one without a coupon
   })
 })
