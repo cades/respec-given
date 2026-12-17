@@ -1,9 +1,0 @@
---timeout 500
---bail
-
---require ./na-loader
-
--R spec
--u respec-given
-
-test/**/*.js

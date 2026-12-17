@@ -1,36 +1,7 @@
 {
   "name": "respec-given",
-  "version": "1.2.1",
+  "version": "2.0.0",
   "description": "bring rspec-given to JS world, on mocha",
-  "author": {
-    "name": "cades kao",
-    "email": "cadeskao@gmail.com"
-  },
-  "main": "./index.js",
-  "dependencies": {
-    "convert-source-map": "1.2.0",
-    "diff": "2.2.3",
-    "livescript": "1.5.0",
-    "minimatch": "3.0.0",
-    "respec-given-core": "1.2.1",
-    "stringifier": "1.3.0",
-    "yamljs": "0.2.7"
-  },
-  "peerDependencies": {
-    "mocha": ">=1.20.1"
-  },
-  "devDependencies": {
-    "expect.js": "0.3.1",
-    "mocha": "2.4.3",
-    "testem": "1.8.1",
-    "zen-observable": "0.2.1"
-  },
-  "scripts": {
-    "test": "npm run link && mocha",
-    "tdd": "testem",
-    "build": "browserify mocha/browser-entry.js -o mocha/browser.js",
-    "link": "rm -rf node_modules/respec-given && mkdir -p node_modules/respec-given && cd node_modules/respec-given && ln -s ../../package.json package.json && ln -s ../../index.js index.js && ln -s ../../lib lib && ln -s ../../mocha mocha && cd -"
-  },
   "keywords": [
     "mocha",
     "rspec",
@@ -41,8 +12,62 @@
     "tdd",
     "bdd"
   ],
+  "license": "MIT",
+  "author": {
+    "name": "cades kao",
+    "email": "cadeskao@gmail.com"
+  },
   "repository": {
     "type": "git",
-    "url": "https://github.com/cades/respec-given"
+    "url": "git+https://github.com/cades/respec-given.git",
+    "directory": "packages/mocha"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./globals": {
+      "types": "./dist/globals.d.ts",
+      "default": "./dist/globals.js"
+    },
+    "./loader": {
+      "types": "./dist/loader.d.ts",
+      "default": "./dist/loader.js"
+    },
+    "./na-loader": {
+      "types": "./dist/na-loader/index.d.ts",
+      "default": "./dist/na-loader/index.js"
+    },
+    "./na-loader/ls": {
+      "types": "./dist/na-loader/ls.d.ts",
+      "default": "./dist/na-loader/ls.js"
+    },
+    "./browser": "./dist/browser.js",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": true,
+  "scripts": {
+    "build": "esbuild src/browser.ts --bundle --minify --format=iife --target=es2023 --outfile=dist/browser.js --allow-overwrite",
+    "test": "mocha"
+  },
+  "dependencies": {
+    "respec-given-core": "^2.0.0"
+  },
+  "peerDependencies": {
+    "livescript": ">=1.6",
+    "mocha": ">=10"
+  },
+  "peerDependenciesMeta": {
+    "livescript": {
+      "optional": true
+    }
   }
 }

@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rewriteRelativeImportExtensions": false,
+    "allowImportingTsExtensions": true,
+    "types": ["node", "mocha", "respec-given/globals"]
+  },
+  "include": ["specs", "e2e/*.ts", "packages/*/test"]
+}
